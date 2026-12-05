@@ -184,6 +184,10 @@ test_segmented_semantics_keyboard_and_activation_parity :: proc(t: ^testing.T) {
 	testing.expect(t, status == .Ok, "a semantic Press on a segment should be accepted")
 	testing.expect_value(t, app.selected, u64(30))
 	testing.expect(t, app.events >= 6, "keyboard, pointer, and semantic activation should agree")
+	alicorn.invalidate_root(handle.runtime, "app accepted the semantic selection")
+	_ = testui.describe_once(&handle)
+	testing.expectf(t, math.abs(app.state.last_indicator_x-160) < 0.01,
+		"semantic selection should move the indicator to Files independently of roving focus: %v", app.state.last_indicator_x)
 
 	// The disabled Activity segment rejects both paths.
 	_ = testui.step(&handle, testui.Input{kind=.Key, key=.Home})

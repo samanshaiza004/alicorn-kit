@@ -390,7 +390,8 @@ control :: proc(
 
 	selected_id := segment_semantic_id(instance_id, selected_value)
 	selected_ctx: Selection_View
-	if sel.index_of_key(selection_view(&selected_ctx, items), selected_value) < 0 {
+	selected_index := sel.index_of_key(selection_view(&selected_ctx, items), selected_value)
+	if selected_index < 0 {
 		selected_id = {}
 	}
 	current_id := segment_semantic_id(instance_id, state.active_key)
@@ -447,10 +448,10 @@ control :: proc(
 	if track != 0 {
 		// A moving indicator surface behind the segment labels. Equal segment
 		// widths let the paint-only translation express selection changes.
-		if presentation.omit_moving_indicator {
+		if presentation.omit_moving_indicator || selected_index < 0 {
 			state.indicator_initialized = false
 		} else {
-			draw_moving_indicator(ctx, state, recipe, segment_width, inner_height, max(corner_radius-resolved.padding, 0))
+			draw_moving_indicator(ctx, state, recipe, selected_index, segment_width, inner_height, max(corner_radius-resolved.padding, 0))
 		}
 
 		shown := min(len(items), int(collection.logical_count))
@@ -522,7 +523,7 @@ control :: proc(
 
 @(private)
 draw_moving_indicator :: proc(
-	ctx: ^ui.UI, state: ^State, recipe: Recipe, width, height, radius: f32,
+	ctx: ^ui.UI, state: ^State, recipe: Recipe, selected_index: int, width, height, radius: f32,
 ) {
 	indicator := alicorn.surface_begin(
 		ctx,
@@ -536,7 +537,7 @@ draw_moving_indicator :: proc(
 	alicorn.surface_end(ctx)
 	if !alicorn.position_child(ctx, indicator, alicorn.positioned(0, 0)) { return }
 
-	target_x := f32(max(state.active_index, 0))*width
+	target_x := f32(selected_index)*width
 	state.last_indicator_x = target_x
 	state.last_reduced_motion = reduced_motion(ctx.runtime)
 	intent := alicorn.Motion_Intent.Settle

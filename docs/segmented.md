@@ -12,7 +12,9 @@ group when the options are a form value rather than a view.
 ## Preview
 
 The default appearance is a rounded track with equal-width labels and a
-selected surface that translates to the active segment. The example toggles
+selected surface that translates to the selected segment. Moving roving focus
+in `Activate` mode leaves the indicator on the current selection until the
+application accepts a new value. The example toggles
 between `Follow_Focus` and `Activate` modes, disables one segment, and shows the
 application-owned view below.
 
