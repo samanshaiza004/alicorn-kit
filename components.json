@@ -6,11 +6,11 @@
   "alicorn": {
     "repository": "https://github.com/Carnival-Science/Alicorn.git",
     "ref": "master",
-    "revision": "83e64c0819fa32bb1e8a37498ef00f54d864b302"
+    "revision": "e7b2699067d9f0c08b5aa15d853765702236875b"
   },
   "accesskit_binding": {
     "repository": "https://github.com/samanshaiza004/odin-accesskit.git",
-    "revision": "e290e5f55da9cfb5e5622e4a9e5be3b691a7b82b"
+    "revision": "51b85cd3337a127eea4bad69522abc880df6b43e"
   },
   "validation": {
     "native": "./tools/test.ps1 -Odin odin",

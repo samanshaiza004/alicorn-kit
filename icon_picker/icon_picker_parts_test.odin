@@ -34,12 +34,12 @@ parts_render :: proc(app: ^Parts_App, ctx: ^ui.UI) {
 		style=ui.layout_style(.Column, width=-1, height=alicorn.LAYOUT_SIZE_FIT_CONTENT, gap=8),
 	)
 	if root == 0 { return }
+	_, _ = search(ctx, &app.state, app.options, key=alicorn.key_string("icon-picker-parts-search"))
 	_ = ui.interaction_scope(ctx, root, rawptr(app), alicorn.Interaction_Scope_Options{
 		keys=NAVIGATION_KEYS,
 		composition_yield_keys=NAVIGATION_KEYS,
-		text_preempt_keys=SEARCH_YIELD_KEYS,
+		text_preempt_keys=search_yield_keys(&app.state),
 	})
-	_, _ = search(ctx, &app.state, app.options, key=alicorn.key_string("icon-picker-parts-search"))
 	grid, visible := grid_begin(ctx, &app.state, app.choices[:], app.options,
 		key=alicorn.key_string("icon-picker-parts-grid"), instance_id=9801, scope_owner=root)
 	if !visible {
