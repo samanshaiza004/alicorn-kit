@@ -531,7 +531,7 @@ test_icon_picker_search_filters_and_ime_yields_navigation :: proc(t: ^testing.T)
 }
 
 @(test)
-test_icon_picker_search_focus_yields_navigation_and_space :: proc(t: ^testing.T) {
+test_icon_picker_search_focus_keeps_text_editing :: proc(t: ^testing.T) {
 	app := Test_App{choices=fixture_choices(), appearance=.Grid, inline=true, focus_target=.Search}
 	handle, ok := test_open(&app, t)
 	if !ok { return }
@@ -542,25 +542,28 @@ test_icon_picker_search_focus_yields_navigation_and_space :: proc(t: ^testing.T)
 	testing.expect(t, found && info.kind == .Text_Field,
 		"the search field should own focus before the grid keys are exercised")
 
-	// text_preempt_keys returns arrows and Space to the picker while the search
-	// field keeps focus; this is configuration, not a component key fork.
+	// With nothing to edit, horizontal keys drive the grid while the search
+	// field keeps focus. Space is always text.
 	active_before := active_key(&app.picker)
 	testing.expect(t, testui.step(&handle, testui.Input{kind=.Key, key=.Right}) == .Ok &&
 		active_key(&app.picker) != active_before && query_text(&app.picker) == "",
-		"Right should navigate the grid while the search field keeps focus")
+		"Right should navigate the grid while the query is empty")
 	testing.expect(t, testui.step(&handle, testui.Input{kind=.Key, key=.Space}) == .Ok &&
-		app.activations == 1 && app.selected_key == active_key(&app.picker),
-		"Space should activate the active choice while the search field keeps focus")
+		app.activations == 0,
+		"Space should be left to the focused search field")
 
 	testing.expect(t, testui.step(&handle, testui.Input{kind=.Text_Commit, text="term"}) == .Ok &&
 		query_text(&app.picker) == "term" && match_count(&app.picker) == 1,
 		"characters should still edit the focused search field")
 	testing.expect(t, testui.step(&handle, testui.Input{kind=.Key, key=.Left}) == .Ok &&
-		active_key(&app.picker) == 7 && query_text(&app.picker) == "term",
-		"yielded navigation should keep the single-match active identity")
+		testui.step(&handle, testui.Input{kind=.Text_Commit, text="X"}) == .Ok &&
+		query_text(&app.picker) == "terXm",
+		"with a query, Left should move the caret")
 	testing.expect(t, testui.step(&handle, testui.Input{kind=.Key, key=.Backspace}) == .Ok &&
+		testui.step(&handle, testui.Input{kind=.Key, key=.End}) == .Ok &&
+		testui.step(&handle, testui.Input{kind=.Key, key=.Backspace}) == .Ok &&
 		query_text(&app.picker) == "ter",
-		"Backspace should still reach the focused search field")
+		"End and Backspace should edit the focused search field")
 
 	// Active composition owns the whole navigation set.
 	active_after := active_key(&app.picker)
@@ -569,7 +572,7 @@ test_icon_picker_search_focus_yields_navigation_and_space :: proc(t: ^testing.T)
 		active_key(&app.picker) == active_after && query_text(&app.picker) == "ter",
 		"IME composition should keep Left with the search field")
 	_ = testui.step(&handle, testui.Input{kind=.Text_Cancel})
-	testing.expect(t, testui.step(&handle, testui.Input{kind=.Key, key=.Right}) == .Ok &&
+	testing.expect(t, testui.step(&handle, testui.Input{kind=.Key, key=.Down}) == .Ok &&
 		query_text(&app.picker) == "ter" && match_count(&app.picker) == 1,
 		"after composition the search field should yield navigation again")
 }
@@ -741,4 +744,22 @@ test_icon_picker_roving_grid_pattern_conformance :: proc(t: ^testing.T) {
 	testing.expectf(t, report.ok, "roving grid pattern should conform: %s",
 		testui.pattern_failure_diagnostic(&report.failure))
 	testing.expect_value(t, app.selected_key, u64(12))
+}
+
+@(test)
+test_icon_picker_tab_reaches_results_after_a_query :: proc(t: ^testing.T) {
+	app := Test_App{choices=fixture_choices(), appearance=.Grid, inline=true, focus_target=.Search}
+	handle, ok := test_open(&app, t)
+	if !ok { return }
+	defer test_close(&app, &handle)
+
+	_ = testui.step(&handle, testui.Input{kind=.Text_Commit, text="o"})
+	if !testing.expect(t, match_count(&app.picker) > 1, "the query should leave several matches") { return }
+	search_node := alicorn.focused_node(handle.runtime)
+	_ = testui.step(&handle, testui.Input{kind=.Key, key=.Tab})
+	testing.expect(t, alicorn.focused_node(handle.runtime) != search_node, "Tab should leave the search field")
+	before := active_key(&app.picker)
+	_ = testui.step(&handle, testui.Input{kind=.Key, key=.Right})
+	testing.expect(t, active_key(&app.picker) != before && query_text(&app.picker) == "o",
+		"Right should move across the results once the grid owns focus")
 }

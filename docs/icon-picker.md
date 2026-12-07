@@ -119,12 +119,12 @@ The parts own the semantics and navigation; the author owns the cell or row:
 root := alicorn.container_begin(ctx, .Container, label="icons",
 	key=alicorn.key_string("icons-root"),
 	style=ui.layout_style(.Column, width=-1, height=alicorn.LAYOUT_SIZE_FIT_CONTENT, gap=8))
+_, _ = picker.search(ctx, &app.icon, options, key=alicorn.key_string("icons-search"))
 _ = ui.interaction_scope(ctx, root, rawptr(&app.icon), alicorn.Interaction_Scope_Options{
 	keys={.Up, .Down, .Left, .Right, .Home, .End, .Page_Up, .Page_Down, .Return, .Toggle},
 	composition_yield_keys={.Up, .Down, .Left, .Right, .Home, .End, .Page_Up, .Page_Down, .Return, .Toggle},
-	text_preempt_keys={.Up, .Down, .Left, .Right, .Home, .End, .Page_Up, .Page_Down, .Toggle},
+	text_preempt_keys=picker.search_yield_keys(&app.icon),
 })
-_, _ = picker.search(ctx, &app.icon, options, key=alicorn.key_string("icons-search"))
 
 grid, visible := picker.grid_begin(ctx, &app.icon, choices, options,
 	key=alicorn.key_string("icons-grid"), instance_id=1, scope_owner=root)
@@ -202,12 +202,12 @@ the drawing procedure:
 | reorder | active and selected identity stay attached to keys, not positions |
 | virtualization | only realized rows publish; the retained virtual list reveals the active row |
 
-While the search field is focused, `Up`/`Down`/`Left`/`Right`, `Home`/`End`,
-`Page_Up`/`Page_Down`, and `Space` drive the grid. Characters, Backspace,
-Delete, and IME composition stay with the field. This is Alicorn's
-scope-owned `text_preempt_keys` policy on the picker's single root scope; the
-complete wrapper registers it. A custom shell that passes a `scope_owner` owns
-the same scope configuration.
+While the search field is focused, `Up`/`Down` and `Page_Up`/`Page_Down` drive
+the grid. `Left`/`Right` and `Home`/`End` drive it only while the query is empty;
+once there is text they move the caret, and `Tab` moves into the results.
+`Space`, characters, Backspace, Delete, and IME composition always stay with the
+field, and `Return` activates. Pass `search_yield_keys` as `text_preempt_keys`
+after describing `search`.
 
 The navigation index math comes from `alicorn:runtime`'s pure `Roving_View`
 model. The picker projects its filtered match order, columns, page size, and

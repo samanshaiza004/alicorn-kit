@@ -57,13 +57,13 @@ render :: proc(app: ^App, ctx: ^ui.UI) {
 			options := picker.Options{accessible_label="Icon choices",
 				search_accessible_name="Search icons", appearance=app.appearance,
 				columns=5, cell_size=56, cell_gap=8, row_height=40, max_visible_rows=4}
+			_, _ = picker.search(ctx, &app.state, options,
+				key=alicorn.key_string("icon-picker-parts-example-search"))
 			_ = ui.interaction_scope(ctx, root, rawptr(app), alicorn.Interaction_Scope_Options{
 				keys={.Up, .Down, .Left, .Right, .Home, .End, .Page_Up, .Page_Down, .Return, .Toggle},
 				composition_yield_keys={.Up, .Down, .Left, .Right, .Home, .End, .Page_Up, .Page_Down, .Return, .Toggle},
-				text_preempt_keys={.Up, .Down, .Left, .Right, .Home, .End, .Page_Up, .Page_Down, .Toggle},
+				text_preempt_keys=picker.search_yield_keys(&app.state),
 			})
-			_, _ = picker.search(ctx, &app.state, options,
-				key=alicorn.key_string("icon-picker-parts-example-search"))
 			grid, visible := picker.grid_begin(ctx, &app.state, CHOICES[:], options,
 				key=alicorn.key_string("icon-picker-parts-example-grid"),
 				instance_id=8101, scope_owner=root)
