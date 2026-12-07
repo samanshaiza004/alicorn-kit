@@ -400,7 +400,8 @@ emit_cell :: proc(
 		}
 	} else {
 		text_color := cell.color_role
-		if text_color == .Text { text_color = .Muted_Text if row.disabled else .Text }
+		// An unset color_role is the enum's zero value, Window_Background.
+		if text_color == alicorn.Style_Color_Role(0) || text_color == .Text { text_color = .Muted_Text if row.disabled else .Text }
 		_ = ui.text(ctx, cell.text, key=ui.key_pair(CELL_KEY+8, mix(row.key, column.key)),
 			style=ui.layout_style(.Column, width=text_width),
 			size=options.cell_text_size, decorative=true, text_style=text_style,

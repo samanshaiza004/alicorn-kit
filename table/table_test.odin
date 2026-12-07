@@ -10,6 +10,7 @@ Test_App :: struct {
 	columns: [3]Column,
 	rows:    [4]Row,
 	cells:   [4][3]Cell,
+	text_color: alicorn.Color,
 }
 
 fixture_columns :: proc() -> [3]Column {
@@ -21,6 +22,7 @@ fixture_columns :: proc() -> [3]Column {
 }
 
 fixture_render :: proc(app: ^Test_App, ctx: ^ui.UI) {
+	app.text_color = alicorn.style_color(ctx, .Text)
 	table(ctx, app.columns[:], app.rows[:],
 		Options{accessible_label="Files", row_header=true}, key=alicorn.key_string("table-fixture"),
 		instance_id=9201)
@@ -322,4 +324,22 @@ static_name :: proc(index: int) -> string {
 	}
 	if index < 0 || index >= len(names) { return "Row" }
 	return names[index]
+}
+
+// A cell that sets no color_role must paint its text like body text. The zero
+// Style_Color_Role is Window_Background, which is unreadable on a row surface.
+@(test)
+test_static_table_cell_without_color_role_uses_text_color :: proc(t: ^testing.T) {
+	app := Test_App{}
+	handle, ok := fixture_open(&app, t)
+	if !ok { return }
+	defer testui.close(&handle)
+
+	painted := false
+	for _, node in handle.runtime.nodes {
+		if node == nil || !node.active || node.text != "gamma" { continue }
+		painted = true
+		testing.expect_value(t, node.color, app.text_color)
+	}
+	testing.expect(t, painted, "the cell text should be described")
 }
