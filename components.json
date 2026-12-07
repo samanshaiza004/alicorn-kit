@@ -10,7 +10,7 @@
   },
   "accesskit_binding": {
     "repository": "https://github.com/samanshaiza004/odin-accesskit.git",
-    "revision": "e290e5f55da9cfb5e5622e4a9e5be3b691a7b82b"
+    "revision": "51b85cd3337a127eea4bad69522abc880df6b43e"
   },
   "validation": {
     "native": "./tools/test.ps1 -Odin odin",
