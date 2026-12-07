@@ -49,17 +49,17 @@ render :: proc(app: ^App, ctx: ^ui.UI) {
 
 		if !ui.key_scope(ctx, ui.key_string("icon-picker-parts-example-scope")) { return }
 		if ui.column(ctx, key=ui.key_string("icon-picker-parts-example-body"), width=460, gap=8) {
-			root, scope_registered := ui.interaction_scope_current(ctx, rawptr(app), ui.Interaction_Scope_Options{
-				keys={.Up, .Down, .Left, .Right, .Home, .End, .Page_Up, .Page_Down, .Return, .Toggle},
-				composition_yield_keys={.Up, .Down, .Left, .Right, .Home, .End, .Page_Up, .Page_Down, .Return, .Toggle},
-				text_preempt_keys={.Up, .Down, .Left, .Right, .Home, .End, .Page_Up, .Page_Down, .Toggle},
-			})
-			if !scope_registered { return }
 			options := picker.Options{accessible_label="Icon choices",
 				search_accessible_name="Search icons", appearance=app.appearance,
 				columns=5, cell_size=56, cell_gap=8, row_height=40, max_visible_rows=4}
 			_, _ = picker.search(ctx, &app.state, options,
 				key=ui.key_string("icon-picker-parts-example-search"))
+			root, scope_registered := ui.interaction_scope_current(ctx, rawptr(app), ui.Interaction_Scope_Options{
+				keys={.Up, .Down, .Left, .Right, .Home, .End, .Page_Up, .Page_Down, .Return, .Toggle},
+				composition_yield_keys={.Up, .Down, .Left, .Right, .Home, .End, .Page_Up, .Page_Down, .Return, .Toggle},
+				text_preempt_keys=picker.search_yield_keys(&app.state),
+			})
+			if !scope_registered { return }
 			grid, visible := picker.grid_begin(ctx, &app.state, CHOICES[:], options,
 				key=ui.key_string("icon-picker-parts-example-grid"),
 				instance_id=8101, scope_owner=root)

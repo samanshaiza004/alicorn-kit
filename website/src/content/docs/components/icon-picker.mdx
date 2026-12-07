@@ -138,9 +138,10 @@ has no theme contract. Appearance is controlled by `Options.appearance`:
 | pointer | Propose the clicked enabled choice. |
 | query edit | Refilter; keep the active key when visible, otherwise choose the nearest enabled row. |
 
-- While search owns focus, arrows, Home/End, Page Up/Page Down, and Space drive the grid through
-  Alicorn's `text_preempt_keys` policy. Characters, Backspace, Delete, and IME composition stay
-  with the field.
+- While search owns focus, Up/Down and Page Up/Page Down drive the grid. Left/Right and Home/End
+  drive it only while the query is empty; with text they move the caret, and Tab moves into the
+  results. Space, characters, Backspace, Delete, and IME composition stay with the field. Pass
+  `search_yield_keys` as `text_preempt_keys` after describing `search`.
 - The collection publishes `List_Box` + `List_Box_Option` semantics with logical count, realized
   range, `Selected`, `Current`, `Disabled`, and `Select`/`Focus` actions.
 - Virtualization publishes only realized rows; `virtual_list_ensure_visible` reveals the active

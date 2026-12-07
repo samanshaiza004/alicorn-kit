@@ -1023,16 +1023,15 @@ picker :: proc(
 		style=ui.layout_style(.Column, width=-1, height=alicorn.LAYOUT_SIZE_FIT_CONTENT, gap=8),
 	)
 	if state.root_node == 0 { return }
+	_, _ = search(ctx, state, resolved, key=alicorn.key_string("icon-picker-search"))
 	// One keyboard scope owns the whole composite, so the search field and the
-	// grid share grid navigation. text_preempt_keys is the only configuration
-	// needed for the focused search target to yield arrows and Space; characters,
-	// deletion, and IME composition still belong to the field.
+	// grid share grid navigation. It is registered after search so that
+	// search_yield_keys sees the query this description is showing.
 	_ = ui.interaction_scope(ctx, state.root_node, rawptr(state), alicorn.Interaction_Scope_Options{
 		keys=NAVIGATION_KEYS,
 		composition_yield_keys=NAVIGATION_KEYS,
-		text_preempt_keys=SEARCH_YIELD_KEYS,
+		text_preempt_keys=search_yield_keys(state),
 	})
-	_, _ = search(ctx, state, resolved, key=alicorn.key_string("icon-picker-search"))
 
 	grid, grid_visible := grid_begin(ctx, state, choices, resolved,
 		key=alicorn.key_string("icon-picker-grid"), instance_id=instance_id,
@@ -1062,10 +1061,13 @@ NAVIGATION_KEYS :: alicorn.Interaction_Key_Set{
 	.Up, .Down, .Left, .Right, .Home, .End, .Page_Up, .Page_Down, .Return, .Toggle,
 }
 
-// SEARCH_YIELD_KEYS are the keys a focused search field gives back to the
-// picker. Characters, Backspace/Delete, and IME composition stay with the text
-// field: composition_yield_keys already keeps the whole navigation set with
-// the field while a preedit is active.
-SEARCH_YIELD_KEYS :: alicorn.Interaction_Key_Set{
-	.Up, .Down, .Left, .Right, .Home, .End, .Page_Up, .Page_Down, .Toggle,
+// search_yield_keys are the keys a focused search field gives to the grid:
+// pass them as text_preempt_keys, after describing search. Vertical movement
+// always drives the grid. Left, Right, Home and End do so only while the query
+// is empty; with text to edit they move the caret, and Tab reaches the results.
+// Space, characters, deletion and IME composition always stay with the field.
+search_yield_keys :: proc(state: ^State) -> alicorn.Interaction_Key_Set {
+	keys := alicorn.Interaction_Key_Set{.Up, .Down, .Page_Up, .Page_Down}
+	if state != nil && state.query.text == "" { keys += {.Left, .Right, .Home, .End} }
+	return keys
 }
