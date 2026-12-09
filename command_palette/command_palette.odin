@@ -431,6 +431,7 @@ input :: proc(
 	)
 	state.query_node = field.node
 	if field.node == 0 { return }
+	_ = alicorn.text_field_focus_visual(ctx, field.node, .Content)
 	_ = alicorn.semantic_text_field_label(ctx, resolved.query_accessible_name)
 	return field.node, true
 }
@@ -592,6 +593,10 @@ build :: proc(
 					key=alicorn.key_string("alikit-command-palette-prefix"),
 					style=ui.layout_style(.Row, width=16, height=resolved_options.query_height-4),
 					text_style=alicorn.Text_Style{font_weight=alicorn.FONT_WEIGHT_SEMIBOLD})
+			} else {
+				_ = ui.icon(ctx, .Search,
+					key=alicorn.key_string("alikit-command-palette-search-icon"),
+					size=17, color_role=.Muted_Text)
 			}
 			_, _ = input(ctx, state, resolved_options,
 				key=alicorn.key_string("alikit-command-palette-query"))

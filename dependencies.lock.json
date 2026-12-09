@@ -3,7 +3,7 @@
   "alicorn": {
     "repository": "https://github.com/Carnival-Science/Alicorn.git",
     "ref": "master",
-    "revision": "e7b2699067d9f0c08b5aa15d853765702236875b"
+    "revision": "062cbd782331280052d19d7c6edcf0e8d0ddef00"
   },
   "accesskit_binding": {
     "repository": "https://github.com/samanshaiza004/odin-accesskit.git",

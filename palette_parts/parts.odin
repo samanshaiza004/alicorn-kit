@@ -46,6 +46,9 @@ Selection :: palette.Selection
 
 PALETTE_PARTS_NAMESPACE :: u64(0x50414C5041525453)
 RESULTS_ROW_KEY :: u64(0xA11C_9A01)
+ROW_HOVER_KEY  :: u64(0xA11C_9A06)
+ROW_PRESSED_KEY :: u64(0xA11C_9A07)
+ROW_VISUAL_PADDING :: f32(8)
 
 Event_Kind :: enum { None, Activated }
 
@@ -517,7 +520,40 @@ row_surface :: proc(ctx: ^ui.UI, row: Row) -> alicorn.Node_ID {
 		fill=row_fill,
 		label="palette-parts-row",
 	)
+	if surface != 0 && !row.disabled {
+		row_state_part(ctx, row, ROW_HOVER_KEY, .Accent_Hover, 0.22, .Owner_Hovered, "palette-parts-row-hover")
+		row_state_part(ctx, row, ROW_PRESSED_KEY, .Accent_Pressed, 0.58, .Owner_Pressed, "palette-parts-row-pressed")
+	}
 	return surface
+}
+
+@(private)
+row_state_part :: proc(
+	ctx: ^ui.UI,
+	row: Row,
+	key: u64,
+	role: alicorn.Style_Color_Role,
+	alpha: f32,
+	visibility: alicorn.Visual_Part_Visibility,
+	label: string,
+) {
+	wash := alicorn.style_color(ctx, role)
+	wash.a *= alpha
+	part := alicorn.surface_begin(
+		ctx,
+		alicorn.surface_core_color_role(.Subtle_Surface),
+		key=ui.key_pair(key, u64(row.item.id)),
+		style=ui.layout_style(width=-1, height=row.list.options.row_height-2),
+		shape=alicorn.Surface_Shape{kind=.Rounded_Rectangle, corner_radius=5},
+		fill=wash,
+		label=label,
+	)
+	if part == 0 { return }
+	alicorn.surface_end(ctx)
+	_ = alicorn.position_child(ctx, part,
+		alicorn.positioned(-ROW_VISUAL_PADDING, -ROW_VISUAL_PADDING, width_mode=.Fill_Available))
+	_ = alicorn.visual_part_attach(ctx, part, row.owner,
+		alicorn.visual_part_core(.Overlay), visibility)
 }
 
 // icon draws the default leading accent box. It is optional.

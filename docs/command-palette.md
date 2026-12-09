@@ -39,8 +39,12 @@ this integration; the minimal Quick Start omits the optional host callback.
 
 ## Preview
 
-The default appearance is a centered modal with a title, controlled query, a
-virtual result list, and a footer. The parts example keeps the application's
+The default appearance is a centered modal with a title, integrated search
+field, a virtual result list, and a footer. The search field uses the panel and
+caret to indicate focus instead of drawing a second outline. Enabled result
+rows use a subtle theme-local hover wash and stronger pressed feedback; the
+selected row keeps its persistent selection treatment and disabled rows remain
+inert. The parts example keeps the application's
 query shell and draws custom result rows with groups, descriptions, chips, and
 checks. The composition example pairs the palette with a Segmented search
 scope.

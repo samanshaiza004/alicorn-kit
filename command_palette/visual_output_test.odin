@@ -238,6 +238,11 @@ reference_palette_scale_case :: proc(t: ^testing.T, scale: f32) -> bool {
 		"query text should remain visible inside the modal at scale %.2f: %s %s",
 		scale, testui.visible_text_diagnostic(query_visible),
 		testui.layout_check_diagnostic(query_inside)) { return false }
+	query_focus := alicorn.semantic_snapshot(handle.runtime, context.temp_allocator)
+	content_focus := query_focus.keyboard_focus_indicator_hidden
+	alicorn.semantic_snapshot_destroy(&query_focus)
+	if !testing.expect(t, content_focus,
+		"the focused palette search field should use its caret and panel instead of a second focus outline") { return false }
 
 	list := testui.find(&handle, testui.Query{
 		role=.List_Box, name="Action results", match_role=true, match_name=true,
