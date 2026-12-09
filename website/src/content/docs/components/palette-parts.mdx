@@ -123,6 +123,8 @@ selected/current identity.
 
 - Visual parts are attached for `.Icon`, `.Label`, `.Content`, and `.Selected_Indicator`, so an
   application can restyle without changing behavior.
+- `row_surface` adds a theme-local `Accent_Hover` wash and a stronger `Accent_Pressed` wash for
+  enabled rows. The selected row retains its `Selection` fill; disabled rows receive no state wash.
 - The part uses Alicorn core roles (`Surface`, `Text`, `Muted_Text`, `Selection`, `Accent`); it
   declares no theme contract.
 - `Options` carries the accessible label, empty label, row height, list maximum height, semantic

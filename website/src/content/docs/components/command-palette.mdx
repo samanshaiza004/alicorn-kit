@@ -138,8 +138,11 @@ visible but cannot be selected or activated.
 
 ## Styling, motion, and theme
 
-The default appearance uses Alicorn's `Surface` role and a neutral backdrop. Applications may
-enable `Options.appearance`:
+The default appearance uses Alicorn's `Surface` role and a neutral backdrop. Its query row includes
+a search affordance, and the focused field uses its caret and panel as the focus indication instead
+of drawing a second outline. Enabled result rows blend in `Accent_Hover` on pointer hover and use a
+stronger `Accent_Pressed` wash while pressed. The selected row keeps the `Selection` treatment;
+disabled rows do not show interactive washes. Applications may enable `Options.appearance`:
 
 | `Appearance` field | Effect |
 | --- | --- |
@@ -149,7 +152,8 @@ enable `Options.appearance`:
 
 The component registers no theme resources. Borrowed appearance values apply to the current
 build only. `Options.hide_title`, `query_prefix`, `query_height`, and `query_text_style` match an
-existing palette header without replacing the controlled query field.
+existing palette header without replacing the controlled query field. The public `input` part uses
+the same content-focused field policy for application-owned shells.
 
 The palette currently has no component-authored motion. Alicorn's modal overlay and control
 recipes own focus/hover presentation; keep application motion outside the palette shell.

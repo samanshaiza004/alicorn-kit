@@ -132,6 +132,9 @@ if !opened {
 `owner`, and `visible`. Any ordinary Alicorn layout is allowed between
 `item_begin` and `item_end`. The parts own identity, navigation, focus,
 semantics, and activation; omitting a visual part changes only the visual tree.
+`row_surface` also supplies theme-local hover and pressed washes for enabled
+rows. The selected row keeps its persistent `Selection` fill, and disabled
+rows receive no interaction wash.
 
 ### Groups
 
