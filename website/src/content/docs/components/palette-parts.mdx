@@ -38,7 +38,6 @@ Files: `palette_parts/parts.odin`, `palette_parts/parts_test.odin`,
 `palette_parts/pilot_test.odin`, `examples/palette_parts/main.odin`.
 
 ```odin
-import alicorn "alicorn:runtime"
 import ui "alicorn:ui"
 import model "alikit:palette_model"
 import parts "alikit:palette_parts"
@@ -61,7 +60,7 @@ render :: proc(app: ^App, ctx: ^ui.UI) {
 		&app.results,
 		ITEMS[:],
 		app.matches[:app.visible],
-		key=alicorn.key_string("app-palette-results"),
+		key=ui.key_string("app-palette-results"),
 		options=parts.Options{accessible_label="Commands"},
 	)
 	if event.kind == .Activated {

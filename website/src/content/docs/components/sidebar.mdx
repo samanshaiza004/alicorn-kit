@@ -37,7 +37,6 @@ Files: `sidebar/sidebar.odin`, `sidebar/sidebar_test.odin`, `examples/sidebar/ma
 `examples/sidebar/theme.json`.
 
 ```odin
-import alicorn "alicorn:runtime"
 import ui "alicorn:ui"
 import sidebar "alikit:sidebar"
 
@@ -59,7 +58,7 @@ render :: proc(app: ^App, ctx: ^ui.UI) {
 		ROUTES[:],
 		app.selected_key,
 		sidebar.Options{accessible_label="Workspace navigation", collapsed=app.collapsed},
-		key=alicorn.key_string("workspace-rail"),
+		key=ui.key_string("workspace-rail"),
 		instance_id=1,
 	); event.kind == .Selection_Proposed {
 		app.selected_key = event.key

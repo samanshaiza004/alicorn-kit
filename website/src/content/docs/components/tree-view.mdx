@@ -34,7 +34,6 @@ Files: `tree_view/tree_view.odin`, `tree_model/model.odin`,
 `examples/tree_view/main.odin`.
 
 ```odin
-import alicorn "alicorn:runtime"
 import ui "alicorn:ui"
 import tree_view "alikit:tree_view"
 import model "alikit:tree_model"
@@ -59,7 +58,7 @@ render :: proc(app: ^App, ctx: ^ui.UI) {
 		items=app.rows[:app.row_count],
 	}
 	event := tree_view.build(ctx, &app.view, window,
-		alicorn.key_string("project-tree"),
+		ui.key_string("project-tree"),
 		tree_view.Options{accessible_label="Project files", selection_enabled=true})
 	if event.kind == .Expand_Requested {
 		// Update application expansion state and rebuild the visible projection.
