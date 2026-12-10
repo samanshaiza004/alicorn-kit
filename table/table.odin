@@ -444,8 +444,7 @@ emit_row :: proc(
 	}
 	fill_color := alicorn.style_color(ctx, fallback)
 	if fill_role != 0 {
-		theme := ctx.runtime.style_environment.theme
-		if theme == 0 { theme = alicorn.DEFAULT_STYLE_THEME_ID }
+		theme := alicorn.style_active_theme(ctx.runtime)
 		if resolved_color, found := alicorn.style_extension_color(ctx.runtime, theme, fill_role); found {
 			fill_color = resolved_color
 		}

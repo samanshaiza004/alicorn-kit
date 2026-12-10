@@ -375,7 +375,7 @@ test_palette_parts_teardown_returns_to_idle :: proc(t: ^testing.T) {
 
 	_ = testui.step(&handle, testui.Input{kind=.Key, key=.Down})
 	testing.expect(t, testui.advance_time(&handle, 16_000_000) == .Ok, "explicit virtual time should advance")
-	testing.expect(t, !handle.runtime.invalidated && !alicorn.presentation_needs_frame(handle.runtime),
+	testing.expect(t, !alicorn.description_requested(handle.runtime) && !alicorn.presentation_needs_frame(handle.runtime),
 		"the parts list should settle to no scheduled work")
 }
 

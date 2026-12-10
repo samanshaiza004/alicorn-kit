@@ -152,10 +152,10 @@ run_case :: proc(row_count: int) -> bool {
 			fmt.eprintln("idle probe failed", row_count, sample, testui.last_turn_diagnostic(&handle))
 			return false
 		}
-		if !work_is_zero(handle.last_turn.work) || handle.runtime.invalidated ||
+		if !work_is_zero(handle.last_turn.work) || alicorn.description_requested(handle.runtime) ||
 		   alicorn.presentation_needs_frame(handle.runtime) {
 			fmt.eprintln("settled grid did recurring work", row_count, sample,
-				handle.last_turn.work, "invalidated", handle.runtime.invalidated)
+				handle.last_turn.work, "invalidated", alicorn.description_requested(handle.runtime))
 			return false
 		}
 	}

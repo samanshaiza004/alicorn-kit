@@ -153,7 +153,7 @@ sort_proposed :: proc(app: ^App, column_key: u64) {
 render :: proc(app: ^App, ctx: ^ui.UI) {
 	adopt_accessibility_requests(app, ctx.runtime)
 	rebuild_projection(app)
-	viewport := ctx.runtime.viewport
+	viewport := ui.viewport_bounds(ctx)
 	visible_rows := clamp(int((viewport.h-360)/48), 4, 8)
 	panel_width := clamp(viewport.w-220, 320, 1060)
 	panel_height := max(viewport.h-234, 320)

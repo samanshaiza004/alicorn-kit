@@ -88,7 +88,7 @@ test_menu_popup_item_is_visible_and_contained_at_fractional_scales :: proc(t: ^t
 		if testing.expect(t, trigger.match == .Unique && testui.click(&handle, &trigger.element) == .Ok,
 			"the menu should open through its trigger at every scale") {
 			testing.expectf(t, trigger.element.has_bounds && trigger.element.bounds.w > 0 &&
-				trigger.element.bounds.w < handle.runtime.viewport.w*0.5,
+				trigger.element.bounds.w < alicorn.viewport_bounds(handle.runtime).w*0.5,
 				"the stock trigger should fit its label instead of stretching across the window at %.2f: %v",
 				scale, trigger.element.bounds)
 			_ = testui.describe_once(&handle)
@@ -167,7 +167,8 @@ test_menu_popup_item_is_visible_and_contained_at_fractional_scales :: proc(t: ^t
 				check_glyph_visible := false
 				check_text_color := alicorn.style_theme_color(handle.runtime, alicorn.DEFAULT_STYLE_THEME_ID, .Text)
 				check_background := alicorn.style_theme_color(handle.runtime, alicorn.DEFAULT_STYLE_THEME_ID, .Surface)
-				for command in handle.runtime.display {
+				display_view, _ := alicorn.paint_display_list(handle.runtime)
+				for command in display_view.commands {
 					text_paint, text_ok := command.payload.(alicorn.Text_Paint)
 					if !text_ok { continue }
 					run, run_ok := alicorn.paint_text_run_resolve(handle.runtime, text_paint.run)

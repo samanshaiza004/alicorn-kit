@@ -531,7 +531,7 @@ popup_begin :: proc(
 	}
 	reconcile_active(state, items)
 
-	viewport := rt.viewport
+	viewport := alicorn.viewport_bounds(rt)
 	if viewport.w <= 0 || viewport.h <= 0 { viewport = state.viewport }
 	state.viewport = viewport
 	panel_height := content_height(items, resolved)

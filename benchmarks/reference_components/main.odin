@@ -154,7 +154,7 @@ measure :: proc(label: string, handle: ^testui.Test_Handle($T)) -> bool {
 	}
 	for sample in 0..<IDLE_PROBE_COUNT {
 		if testui.advance_time(handle, 16_000_000) != .Ok ||
-		   !work_is_zero(handle.last_turn.work) || handle.runtime.invalidated ||
+		   !work_is_zero(handle.last_turn.work) || alicorn.description_requested(handle.runtime) ||
 		   alicorn.presentation_needs_frame(handle.runtime) {
 			fmt.eprintln("settled idle failed", label, sample, handle.last_turn.work)
 			return false

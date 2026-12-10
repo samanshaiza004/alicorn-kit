@@ -758,7 +758,7 @@ test_icon_picker_virtualizes_large_grid_and_reveals_identity :: proc(t: ^testing
 			"the collection should publish the active logical identity")
 	}
 	testing.expect(t, testui.advance_time(&handle, 16_000_000) == .Ok, "virtual time should advance")
-	testing.expect(t, !handle.runtime.invalidated && !alicorn.presentation_needs_frame(handle.runtime),
+	testing.expect(t, !alicorn.description_requested(handle.runtime) && !alicorn.presentation_needs_frame(handle.runtime),
 		"the virtualized picker should settle")
 }
 
@@ -834,7 +834,7 @@ test_icon_picker_modal_escape_outside_click_and_nested_overlay :: proc(t: ^testi
 	testing.expect(t, !app.open_modal, "a second Escape should close the picker dialog")
 
 	_ = testui.advance_time(&handle, 16_000_000)
-	testing.expect(t, !handle.runtime.invalidated && !alicorn.presentation_needs_frame(handle.runtime),
+	testing.expect(t, !alicorn.description_requested(handle.runtime) && !alicorn.presentation_needs_frame(handle.runtime),
 		"the modal host should settle after teardown")
 }
 

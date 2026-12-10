@@ -437,8 +437,7 @@ begin :: proc(
 	state.key_scope_open = true
 	backdrop := alicorn.Color{0.01, 0.02, 0.04, resolved_style.backdrop_alpha}
 	if recipe.backdrop_surface_role != 0 {
-		theme := rt.style_environment.theme
-		if theme == 0 { theme = alicorn.DEFAULT_STYLE_THEME_ID }
+		theme := alicorn.style_active_theme(rt)
 		if color, found := alicorn.style_extension_color(rt, theme, recipe.backdrop_surface_role); found {
 			color.a *= resolved_style.backdrop_alpha
 			backdrop = color
@@ -466,8 +465,7 @@ begin :: proc(
 
 	panel_color := alicorn.style_color(ctx, .Surface)
 	if recipe.panel_surface_role != 0 {
-		theme := rt.style_environment.theme
-		if theme == 0 { theme = alicorn.DEFAULT_STYLE_THEME_ID }
+		theme := alicorn.style_active_theme(rt)
 		if color, found := alicorn.style_extension_color(rt, theme, recipe.panel_surface_role); found {
 			panel_color = color
 		}

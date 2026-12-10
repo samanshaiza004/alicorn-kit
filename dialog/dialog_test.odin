@@ -220,7 +220,7 @@ dialog_reference_settled_idle :: proc(t: ^testing.T, handle: ^testui.Test_Handle
 			"idle probe %d should advance at scale %.2f", sample, scale) { return false }
 		work := handle.last_turn.work
 		if !testing.expectf(t, dialog_reference_idle_work_is_zero(work) &&
-			!handle.runtime.invalidated && !alicorn.presentation_needs_frame(handle.runtime),
+			!alicorn.description_requested(handle.runtime) && !alicorn.presentation_needs_frame(handle.runtime),
 			"settled dialog should have no retained work or frame demand at scale %.2f, probe %d",
 			scale, sample) { return false }
 	}

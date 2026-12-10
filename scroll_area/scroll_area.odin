@@ -442,8 +442,7 @@ begin :: proc(
 	)
 	fill_color := alicorn.style_color(ctx, .Surface)
 	if resolved_recipe.frame_surface_role != 0 {
-		theme := ctx.runtime.style_environment.theme
-		if theme == 0 { theme = alicorn.DEFAULT_STYLE_THEME_ID }
+		theme := alicorn.style_active_theme(ctx.runtime)
 		if color, found := alicorn.style_extension_color(ctx.runtime, theme, resolved_recipe.frame_surface_role); found {
 			fill_color = color
 		}

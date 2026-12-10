@@ -246,7 +246,7 @@ pilot_run_stock :: proc(metrics: ^Pilot_Metrics, allocation: ^Pilot_Allocation_S
 		}
 	}
 	if testui.advance_time(&handle, 16_000_000) != .Ok { fmt.println("PILOT stock advance failed"); return false }
-	if handle.runtime.invalidated || alicorn.presentation_needs_frame(handle.runtime) { metrics.idle_wakes += 1 }
+	if alicorn.description_requested(handle.runtime) || alicorn.presentation_needs_frame(handle.runtime) { metrics.idle_wakes += 1 }
 	metrics.allocations = allocation.allocations
 	metrics.allocated_bytes = allocation.bytes
 	if app.last_id != parts.Item_ID(6) { fmt.println("PILOT stock activation was", app.last_id, "count", app.count); return false }
@@ -363,7 +363,7 @@ pilot_run_parts :: proc(metrics: ^Pilot_Metrics, allocation: ^Pilot_Allocation_S
 		if pilot_measure_step(metrics, &handle, input) != .Ok { return false }
 	}
 	if testui.advance_time(&handle, 16_000_000) != .Ok { return false }
-	if handle.runtime.invalidated || alicorn.presentation_needs_frame(handle.runtime) { metrics.idle_wakes += 1 }
+	if alicorn.description_requested(handle.runtime) || alicorn.presentation_needs_frame(handle.runtime) { metrics.idle_wakes += 1 }
 	metrics.allocations = allocation.allocations
 	metrics.allocated_bytes = allocation.bytes
 	if app.last_id != parts.Item_ID(6) {
