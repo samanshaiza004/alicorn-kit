@@ -84,7 +84,9 @@ in [`components.json`](../components.json). It includes Command Palette,
 Palette Parts, and Palette Model; copying `command_palette.odin` alone does not
 compile. Tests and examples remain in the AliKit repository.
 
-`init` allocates the query and match buffer; `destroy` releases them:
+`init` allocates the query and match buffer; `destroy` releases them. On native
+`ui.run` blocks, so a local `State` with `defer command_palette.destroy` after it
+is correct:
 
 ```odin
 palette: command_palette.State
@@ -92,7 +94,15 @@ if !command_palette.init(&palette) { return }
 defer command_palette.destroy(&palette)
 ```
 
-No other lifecycle is required.
+In the browser `ui.run` returns before the application runs, so that `defer`
+would release the palette first and the local would be gone. A program that
+builds for both targets keeps the state at package level and destroys it in
+`on_stop`, which the host calls exactly once for a session that started (see
+[Own your state and its lifetime on every
+target](https://github.com/Carnival-Science/Alicorn/blob/master/docs/guide.md#own-your-state-and-its-lifetime-on-every-target)).
+The minimal example below is written that way. Initialize before `ui.run` when
+`on_initialize` opens the palette: `on_initialize` runs before `on_start`, and
+`open_palette` does nothing until `init` has succeeded.
 
 ## Composition
 
@@ -139,6 +149,9 @@ App :: struct {
 	items:   [2]palette.Item,
 }
 
+// Package-level: in the browser ui.run returns before the application runs.
+app: App
+
 render :: proc(app: ^App, ctx: ^ui.UI) {
 	_ = ui.text(ctx, "AliKit · Command Palette", size=24)
 }
@@ -160,14 +173,19 @@ on_key :: proc(app: ^App, rt: ^ui.Runtime, key: ui.Application_Key) -> bool {
 	return false
 }
 
+// Called once by the host for a session that started, on native and in the browser.
+stop :: proc(app: ^App) {
+	palette.destroy(&app.palette_state)
+}
+
 main :: proc() {
-	app := App{items=SAMPLE_ITEMS}
+	app = App{items=SAMPLE_ITEMS}
 	if !palette.init(&app.palette_state) { return }
-	defer palette.destroy(&app.palette_state)
 	ui.run(&app, render,
 		title="AliKit Command Palette",
 		width=760,
 		height=520,
+		on_stop=stop,
 		on_key=on_key,
 		render_overlays=render_overlays,
 	)
