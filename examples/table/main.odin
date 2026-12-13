@@ -157,6 +157,12 @@ render :: proc(app: ^App, ctx: ^ui.UI) {
 			_ = ui.text(ctx, fmt.tprintf("%d rows", app.visible_count), size=12,
 				color=ui.style_color(ctx, .Muted_Text))
 		}
+		// The table's header and row roles come from the registered example theme,
+		// so it has to be the active theme while the table is described.
+		theme_scope := alicorn.Style_Environment_Scope{}
+		if app.theme_id != 0 {
+			theme_scope = alicorn.style_environment_push(ctx, alicorn.Style_Environment{theme=app.theme_id})
+		}
 		if ui.panel(ctx, key=ui.key_string("table-example-panel"), width=-1, height=-1,
 			grow=1, padding=8, fill=ui.style_color(ctx, .Surface), radius=10,
 			stroke=ui.border(1, ui.style_color(ctx, .Border), .Inside)) {
@@ -171,6 +177,7 @@ render :: proc(app: ^App, ctx: ^ui.UI) {
 				recipe=app.recipe,
 			)
 		}
+		if theme_scope.active { alicorn.style_environment_pop(ctx, theme_scope) }
 	}
 }
 
