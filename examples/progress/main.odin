@@ -31,7 +31,8 @@ App :: struct {
 	smoke: bool,
 }
 
-initialize :: proc(app: ^App, rt: ^alicorn.Runtime) {
+initialize :: proc(app: ^App, window: ui.Application_Context) {
+	rt := ui.runtime_of(window)
 	registration := theme.theme_json_register(rt, string(THEME_JSON), THEME_PATH)
 	defer theme.theme_json_register_result_destroy(&registration)
 	app.theme_id = registration.theme_id
@@ -52,11 +53,11 @@ initialize :: proc(app: ^App, rt: ^alicorn.Runtime) {
 	if app.missing_count > 0 { app.theme_error = true; app.recipe = {} }
 }
 
-tick :: proc(app: ^App, rt: ^alicorn.Runtime) {
+tick :: proc(app: ^App, window: ui.Application_Context) {
 	if !app.animate || app.smoke { return }
 	app.phase += 0.012
 	if app.phase > 1 { app.phase -= 1 }
-	alicorn.invalidate_root(rt, "progress example advanced indeterminate phase")
+	ui.invalidate(window, "progress example advanced indeterminate phase")
 }
 
 render :: proc(app: ^App, ctx: ^ui.UI) {
@@ -148,15 +149,6 @@ main :: proc() {
 		if argument == "--smoke" { smoke = true }
 	}
 	app := App{smoke=smoke}
-	ui.run(
-		&app,
-		render,
-		title="Alicorn - Progress",
-		width=720,
-		height=560,
-		on_initialize=initialize,
-		on_tick=tick,
-		on_stop=stop,
-		smoke=smoke,
-	)
+	program := ui.Program(App){render=render, on_initialize=initialize, on_tick=tick, on_stop=stop}
+	ui.run(&app, program, title="Alicorn - Progress", width=720, height=560, smoke=smoke)
 }

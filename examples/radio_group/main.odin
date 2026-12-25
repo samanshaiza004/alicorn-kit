@@ -56,7 +56,8 @@ example_recipe :: proc() -> radio.Recipe {
 	}
 }
 
-initialize :: proc(app: ^App, rt: ^alicorn.Runtime) {
+initialize :: proc(app: ^App, window: ui.Application_Context) {
+	rt := ui.runtime_of(window)
 	app.text_size = 2
 	app.density = 20
 	app.recipe = example_recipe()
@@ -165,14 +166,6 @@ main :: proc() {
 		if argument == "--smoke" { smoke = true }
 	}
 	app := App{smoke=smoke}
-	ui.run(
-		&app,
-		render,
-		title="Alicorn - Radio Group",
-		width=680,
-		height=520,
-		on_initialize=initialize,
-		on_stop=stop,
-		smoke=smoke,
-	)
+	program := ui.Program(App){render=render, on_initialize=initialize, on_stop=stop}
+	ui.run(&app, program, title="Alicorn - Radio Group", width=680, height=520, smoke=smoke)
 }

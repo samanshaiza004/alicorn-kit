@@ -113,15 +113,16 @@ region around it unless the design intentionally needs nested scrolling.
 ## Use the high-level import for ordinary application code
 
 `alicorn:ui` re-exports the public types and key constructors needed by ordinary applications:
-`ui.Runtime`, `ui.Application_Key`, `ui.UI_Key`, and `ui.key_string`/`ui.key_u64`. A component
+`ui.Program`, `ui.Application_Context`, `ui.Application_Key`, `ui.UI_Key`, and
+`ui.key_string`/`ui.key_u64`. A component
 consumer should not import `alicorn:runtime` just to assign a stable key or write a normal
-`ui.run` keyboard callback.
+`on_key` callback. `ui.runtime_of(window)` gives the Runtime that component procedures take.
 
 ```odin
 import ui "alicorn:ui"
-on_key :: proc(app: ^App, rt: ^ui.Runtime, key: ui.Application_Key) -> bool {
+on_key :: proc(app: ^App, window: ui.Application_Context, key: ui.Application_Key) -> bool {
 	if !app.palette_state.open && key == .Open_Command_Palette {
-		return palette.open_palette(&app.palette_state, rt)
+		return palette.open_palette(&app.palette_state, ui.runtime_of(window))
 	}
 	return false
 }

@@ -52,7 +52,8 @@ collection-based package use.
 import ui "alicorn:ui"
 import notices "alikit:notices"
 
-// Between frames (for example from ui.run on_after_frame), with the host clock:
+// Between frames (for example from the Program's on_after_frame, where
+// rt := ui.runtime_of(window)), with the host clock:
 _ = notices.post(rt, notices.toast(
 	"workspace-failure",
 	"Couldn't refresh folder",

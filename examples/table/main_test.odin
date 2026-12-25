@@ -5,19 +5,14 @@ import alicorn "alicorn:runtime"
 import testui "alicorn:testui"
 import ui "alicorn:ui"
 
-initialize_reference_test :: proc(data: rawptr, rt: ^alicorn.Runtime) {
-	initialize(cast(^App)data, rt)
-}
-
 @(test)
 test_reference_adopts_accessibility_filter_value :: proc(t: ^testing.T) {
 	app := App{}
 	handle, status := testui.open(
 		&app,
-		render,
+		ui.Program(App){render=render, on_initialize=initialize},
 		width=980,
 		height=640,
-		initialize=initialize_reference_test,
 	)
 	defer stop(&app)
 	defer if handle.runtime != nil { testui.close(&handle) }

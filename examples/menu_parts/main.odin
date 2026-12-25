@@ -114,6 +114,6 @@ main :: proc() {
 		if argument == "--smoke" { smoke = true }
 	}
 	app := App{status="Open the menu to choose a command.", smoke=smoke}
-	ui.run(&app, render, title="Alicorn - Menu Parts", width=820, height=520,
-		render_overlays=render_overlays, on_stop=stop, smoke=smoke)
+	program := ui.Program(App){render=render, render_overlays=render_overlays, on_stop=stop}
+	ui.run(&app, program, title="Alicorn - Menu Parts", width=820, height=520, smoke=smoke)
 }

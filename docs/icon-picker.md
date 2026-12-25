@@ -83,7 +83,7 @@ application owns `selected_key`; the component never mutates it. An
 `Event{kind=.Activated, key=...}` is a proposal.
 
 The search buffer belongs to the picker. Route native accessibility
-`.Set_Value` requests from `ui.run`'s `on_wake` callback so the query and
+`.Set_Value` requests from the `ui.Program`'s `on_wake` callback so the query and
 filtered choices update together:
 
 ```odin
@@ -91,8 +91,8 @@ import alicorn "alicorn:runtime"
 import ui "alicorn:ui"
 import picker "alikit:icon_picker"
 
-on_wake :: proc(app: ^App, ctx: ui.Application_Context) {
-	rt := cast(^alicorn.Runtime)ctx
+on_wake :: proc(app: ^App, window: ui.Application_Context) {
+	rt := ui.runtime_of(window)
 	for {
 		request, found := alicorn.semantic_request_pop(rt)
 		if !found { break }

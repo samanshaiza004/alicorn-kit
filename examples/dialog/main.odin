@@ -166,6 +166,6 @@ main :: proc() {
 		if argument == "--smoke" { smoke = true }
 	}
 	app := App{status="Open a dialog to review the focus and dismissal behavior.", smoke=smoke}
-	ui.run(&app, render, title="Northstar · Project Settings", width=1280, height=800,
-		render_overlays=render_overlays, on_stop=stop, smoke=smoke)
+	program := ui.Program(App){render=render, render_overlays=render_overlays, on_stop=stop}
+	ui.run(&app, program, title="Northstar · Project Settings", width=1280, height=800, smoke=smoke)
 }

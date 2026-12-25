@@ -302,8 +302,8 @@ refresh_styles :: proc(app: ^App) {
 	app.style_resolutions += 2
 }
 
-initialize :: proc(app: ^App, rt: ^alicorn.Runtime) {
-	app.relief = alicorn.style_material_register(rt, {
+initialize :: proc(app: ^App, window: ui.Application_Context) {
+	app.relief = alicorn.style_material_register(ui.runtime_of(window), {
 		kind=.Analytic_Relief, bevel_width=2, bevel_strength=0.18,
 	})
 	refresh_styles(app)
@@ -387,7 +387,7 @@ style_composition_benchmark_sort_u64 :: proc(samples: []u64) {
 }
 
 initialize_benchmark_state :: proc(data: rawptr, rt: ^alicorn.Runtime) {
-	initialize((^App)(data), rt)
+	initialize((^App)(data), ui.Application_Context(rt))
 }
 
 benchmark_idle_turn_is_empty :: proc(work: testui.Turn_Work) -> bool {
@@ -418,8 +418,9 @@ style_retained_node_benchmark :: proc() {
 		idle_work_ok := true
 		for sample in 0..<len(description_ns) {
 			app := App{radio_value=1, view_value=1, benchmark_nodes=node_count}
+			// The stale check describes again after every turn, which these timings must not include.
 			handle, status := testui.open(&app, render, width=1200, height=900,
-				initialize=initialize_benchmark_state)
+				initialize=initialize_benchmark_state, check_stale=false)
 			if status != .Ok {
 				fmt.println("STYLE_RETAINED_BENCH_FAILURE nodes", node_count, "status", status)
 				idle_work_ok = false
@@ -488,6 +489,6 @@ main :: proc() {
 		}
 	}
 	if benchmark { style_composition_benchmark(); return }
-	ui.run(&app, render, title="AliKit Selection Styles", width=500, height=430,
-		on_initialize=initialize, smoke=smoke)
+	program := ui.Program(App){render=render, on_initialize=initialize}
+	ui.run(&app, program, title="AliKit Selection Styles", width=500, height=430, smoke=smoke)
 }

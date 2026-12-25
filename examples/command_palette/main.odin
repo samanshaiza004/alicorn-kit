@@ -244,15 +244,15 @@ render_overlays :: proc(app: ^App, ctx: ^ui.UI) {
 	alicorn.modal_overlay_end(ctx)
 }
 
-on_key :: proc(app: ^App, rt: ^ui.Runtime, key: ui.Application_Key) -> bool {
+on_key :: proc(app: ^App, window: ui.Application_Context, key: ui.Application_Key) -> bool {
 	if !app.palette_state.open && key == .Open_Command_Palette {
-		return palette.open_palette(&app.palette_state, rt)
+		return palette.open_palette(&app.palette_state, ui.runtime_of(window))
 	}
 	return false
 }
 
-on_wake :: proc(app: ^App, ctx: ui.Application_Context) {
-	rt := cast(^alicorn.Runtime)ctx
+on_wake :: proc(app: ^App, window: ui.Application_Context) {
+	rt := ui.runtime_of(window)
 	for {
 		request, found := alicorn.semantic_request_pop(rt)
 		if !found { break }
@@ -261,7 +261,8 @@ on_wake :: proc(app: ^App, ctx: ui.Application_Context) {
 	}
 }
 
-initialize :: proc(app: ^App, rt: ^ui.Runtime) {
+initialize :: proc(app: ^App, window: ui.Application_Context) {
+	rt := ui.runtime_of(window)
 	if app.reference_mode {
 		if palette.open_palette(&app.palette_state, rt) {
 			_ = palette.set_query(&app.palette_state, rt, "export")
@@ -288,7 +289,13 @@ main :: proc() {
 		return
 	}
 	defer palette.destroy(&app.palette_state)
-	ui.run(&app, render, title="AliKit Command Palette", width=1280, height=800,
-		on_initialize=initialize, on_key=on_key, on_wake=on_wake, render_overlays=render_overlays,
-		on_stop=stop, smoke=smoke)
+	program := ui.Program(App){
+		render=render,
+		render_overlays=render_overlays,
+		on_initialize=initialize,
+		on_key=on_key,
+		on_wake=on_wake,
+		on_stop=stop,
+	}
+	ui.run(&app, program, title="AliKit Command Palette", width=1280, height=800, smoke=smoke)
 }

@@ -32,7 +32,8 @@ remain in AliKit. The import snippet below shows ordinary collection-based packa
 import ui "alicorn:ui"
 import notices "alikit:notices"
 
-// Between frames (for example from ui.run on_after_frame), with the host clock:
+// Between frames (for example from the Program's on_after_frame, where
+// rt := ui.runtime_of(window)), with the host clock:
 _ = notices.post(rt, notices.toast(
 	"workspace-failure",
 	"Couldn't refresh folder",
@@ -127,7 +128,7 @@ pattern fixture to run.
   placement, or pixels. Native smoke runs SDL_GPU D3D12 startup.
 - Transient notices require a monotonic `now_ns` in the host's clock domain.
   Persistent/action-bearing notices need no deadline sample. The example posts
-  persistent notices from `on_after_frame`, where `ui.run` does not expose a
+  persistent notices from `on_after_frame`, where the host does not expose a
   clock.
 - Inline cards do not publish live-region announcements; use runtime toasts when
   announcement is required.

@@ -60,6 +60,9 @@ reference_idle_work_is_zero :: proc(work: testui.Turn_Work) -> bool {
 
 @(private)
 reference_palette_settled_idle :: proc(t: ^testing.T, handle: ^testui.Test_Handle(Reference_Test_App), scale: f32) -> bool {
+	// The focused query field's caret blinks on the host clock and repaints by
+	// design. Hold it solid so the probe sees only work the palette causes.
+	alicorn.text_caret_blink_configure(handle.runtime, 0, false)
 	// Allow transient pointer/focus transitions to finish before probing idle.
 	if !testing.expect(t, testui.advance_time(handle, 2_000_000_000) == .Ok,
 		"the reference palette should settle before its idle probe") { return false }

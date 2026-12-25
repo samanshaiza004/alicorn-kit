@@ -40,7 +40,8 @@ App :: struct {
 	smoke:          bool,
 }
 
-initialize :: proc(app: ^App, rt: ^alicorn.Runtime) {
+initialize :: proc(app: ^App, window: ui.Application_Context) {
+	rt := ui.runtime_of(window)
 	app.banner_actions = {
 		{id=RETRY_ACTION, label="Retry"},
 		{id=DETAILS_ACTION, label="Details"},
@@ -86,8 +87,8 @@ request_toast :: proc(app: ^App, notice: alicorn.Notice) {
 	app.pending_set = true
 }
 
-on_after_frame :: proc(app: ^App, rt: ^alicorn.Runtime) {
-	post_pending(app, rt)
+on_after_frame :: proc(app: ^App, window: ui.Application_Context) {
+	post_pending(app, ui.runtime_of(window))
 }
 
 render :: proc(app: ^App, ctx: ^ui.UI) {
@@ -172,15 +173,11 @@ main :: proc() {
 		if argument == "--smoke" { smoke = true }
 	}
 	app := App{smoke=smoke, status="No active notice."}
-	ui.run(
-		&app,
-		render,
-		title="Alicorn - Notices",
-		width=760,
-		height=560,
+	program := ui.Program(App){
+		render=render,
 		on_initialize=initialize,
 		on_after_frame=on_after_frame,
 		on_stop=stop,
-		smoke=smoke,
-	)
+	}
+	ui.run(&app, program, title="Alicorn - Notices", width=760, height=560, smoke=smoke)
 }

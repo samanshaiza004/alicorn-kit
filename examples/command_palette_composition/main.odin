@@ -129,6 +129,6 @@ main :: proc() {
 	app := App{scope=1, status="Choose a scope, then open the palette.", smoke=smoke}
 	if !palette.init(&app.palette_state) { return }
 	defer palette.destroy(&app.palette_state)
-	ui.run(&app, render, title="Alicorn - Command Palette Composition", width=760, height=520,
-		render_overlays=render_overlays, on_stop=stop, smoke=smoke)
+	program := ui.Program(App){render=render, render_overlays=render_overlays, on_stop=stop}
+	ui.run(&app, program, title="Alicorn - Command Palette Composition", width=760, height=520, smoke=smoke)
 }

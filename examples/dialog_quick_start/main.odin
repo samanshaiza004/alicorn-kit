@@ -47,6 +47,6 @@ render_overlays :: proc(app: ^App, ctx: ^ui.UI) {
 
 main :: proc() {
 	app := App{}
-	ui.run(&app, render, title="Dialog Quick Start",
-		width=720, height=480, render_overlays=render_overlays)
+	program := ui.Program(App){render=render, render_overlays=render_overlays}
+	ui.run(&app, program, title="Dialog Quick Start", width=720, height=480)
 }

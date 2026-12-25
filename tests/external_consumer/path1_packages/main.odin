@@ -281,7 +281,8 @@ render_overlays :: proc(app: ^App, ctx: ^ui.UI) {
 	}
 }
 
-initialize :: proc(app: ^App, rt: ^alicorn.Runtime) {
+initialize :: proc(app: ^App, window: ui.Application_Context) {
+	rt := ui.runtime_of(window)
 	if rt == nil { return }
 	if app.smoke {
 		// Render the modal composition during the bounded smoke run.
@@ -289,7 +290,8 @@ initialize :: proc(app: ^App, rt: ^alicorn.Runtime) {
 	}
 }
 
-after_frame :: proc(app: ^App, rt: ^alicorn.Runtime) {
+after_frame :: proc(app: ^App, window: ui.Application_Context) {
+	rt := ui.runtime_of(window)
 	if rt == nil { return }
 	if !app.ready_posted {
 		app.ready_posted = true
@@ -341,16 +343,13 @@ main :: proc() {
 		status="Open the dialog to change plans.",
 		smoke=smoke,
 	}
-	ui.run(
-		&app,
-		render,
-		title="Alicorn - AliKit external consumer (packages)",
-		width=780,
-		height=620,
+	program := ui.Program(App){
+		render=render,
 		render_overlays=render_overlays,
 		on_initialize=initialize,
 		on_after_frame=after_frame,
 		on_stop=stop,
-		smoke=smoke,
-	)
+	}
+	ui.run(&app, program, title="Alicorn - AliKit external consumer (packages)",
+		width=780, height=620, smoke=smoke)
 }

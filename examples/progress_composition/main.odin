@@ -26,15 +26,15 @@ App :: struct {
 	smoke:  bool,
 }
 
-initialize :: proc(app: ^App, rt: ^alicorn.Runtime) {
-	_ = dialog.open(&app.view, rt)
+initialize :: proc(app: ^App, window: ui.Application_Context) {
+	_ = dialog.open(&app.view, ui.runtime_of(window))
 }
 
-tick :: proc(app: ^App, rt: ^alicorn.Runtime) {
+tick :: proc(app: ^App, window: ui.Application_Context) {
 	if app.smoke || !app.view.open { return }
 	app.phase += 0.01
 	if app.phase > 1 { app.phase -= 1 }
-	alicorn.invalidate_root(rt, "progress composition advanced phase")
+	ui.invalidate(window, "progress composition advanced phase")
 }
 
 render :: proc(app: ^App, ctx: ^ui.UI) {
@@ -181,16 +181,12 @@ main :: proc() {
 		if argument == "--smoke" { smoke = true }
 	}
 	app := App{value=64, smoke=smoke}
-	ui.run(
-		&app,
-		render,
-		title="Alicorn - Progress Composition",
-		width=780,
-		height=560,
+	program := ui.Program(App){
+		render=render,
+		render_overlays=render_overlays,
 		on_initialize=initialize,
 		on_tick=tick,
-		render_overlays=render_overlays,
 		on_stop=stop,
-		smoke=smoke,
-	)
+	}
+	ui.run(&app, program, title="Alicorn - Progress Composition", width=780, height=560, smoke=smoke)
 }

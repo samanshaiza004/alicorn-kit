@@ -123,14 +123,6 @@ main :: proc() {
 		if argument == "--smoke" { smoke = true }
 	}
 	app := App{selected=201, status="Open the dialog to change plans.", smoke=smoke}
-	ui.run(
-		&app,
-		render,
-		title="Alicorn - Radio Composition",
-		width=780,
-		height=520,
-		render_overlays=render_overlays,
-		on_stop=stop,
-		smoke=smoke,
-	)
+	program := ui.Program(App){render=render, render_overlays=render_overlays, on_stop=stop}
+	ui.run(&app, program, title="Alicorn - Radio Composition", width=780, height=520, smoke=smoke)
 }

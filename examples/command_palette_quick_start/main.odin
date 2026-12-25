@@ -46,6 +46,6 @@ main :: proc() {
 	app := App{}
 	if !palette.init(&app.state) { return }
 	defer palette.destroy(&app.state)
-	ui.run(&app, render, title="Command Palette Quick Start",
-		width=720, height=480, render_overlays=render_overlays)
+	program := ui.Program(App){render=render, render_overlays=render_overlays}
+	ui.run(&app, program, title="Command Palette Quick Start", width=720, height=480)
 }

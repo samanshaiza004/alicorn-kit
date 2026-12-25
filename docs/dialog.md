@@ -55,7 +55,7 @@ the state transition. Ordinary `ui.button` controls remain available when an
 application needs a different button anatomy.
 
 Compatibility and fit-content notes here reflect the Alicorn revision pinned
-by this repository: `dbd862a62643553aa0fba818bd16d85f15eb85b4`.
+by this repository: `665b3d5b5a4bab4655fca2c9f131544d185720df`.
 
 ```odin
 import ui "alicorn:ui"

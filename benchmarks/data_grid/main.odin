@@ -99,7 +99,8 @@ work_is_zero :: proc(work: testui.Turn_Work) -> bool {
 run_case :: proc(row_count: int) -> bool {
 	app := Bench_App{}
 	build_data(&app, row_count)
-	handle, status := testui.open(&app, render, width=VIEWPORT_WIDTH, height=VIEWPORT_HEIGHT)
+	// The stale check describes again after every turn, which these timings must not include.
+	handle, status := testui.open(&app, render, width=VIEWPORT_WIDTH, height=VIEWPORT_HEIGHT, check_stale=false)
 	if status != .Ok {
 		fmt.eprintln("open failed", row_count, status, testui.last_turn_diagnostic(&handle))
 		if handle.runtime != nil { testui.close(&handle) }

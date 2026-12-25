@@ -98,8 +98,8 @@ render :: proc(app: ^App, ctx: ^ui.UI) {
 	}
 }
 
-on_key :: proc(app: ^App, rt: ^ui.Runtime, key: ui.Application_Key) -> bool {
-	handled, event := palette.handle_key(&app.state, rt, ITEMS[:], key)
+on_key :: proc(app: ^App, window: ui.Application_Context, key: ui.Application_Key) -> bool {
+	handled, event := palette.handle_key(&app.state, ui.runtime_of(window), ITEMS[:], key)
 	if event.kind == .Activated { app.last = event.item_id }
 	return handled
 }
@@ -118,6 +118,6 @@ main :: proc() {
 	app := App{smoke=smoke}
 	if !palette.init(&app.state) { return }
 	defer palette.destroy(&app.state)
-	ui.run(&app, render, title="Alicorn - Command Palette Parts", width=720, height=540,
-		on_key=on_key, on_stop=stop, smoke=smoke)
+	program := ui.Program(App){render=render, on_key=on_key, on_stop=stop}
+	ui.run(&app, program, title="Alicorn - Command Palette Parts", width=720, height=540, smoke=smoke)
 }

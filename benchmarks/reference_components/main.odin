@@ -107,14 +107,17 @@ run_palette :: proc() -> bool {
 	app := Palette_App{}
 	if !palette.init(&app.state) { return false }
 	defer palette.destroy(&app.state)
+	// The stale check describes again after every turn, which these timings must not include.
 	handle, status := testui.open(&app, palette_render, width=VIEWPORT_WIDTH,
-		height=VIEWPORT_HEIGHT, render_overlays=palette_overlay)
+		height=VIEWPORT_HEIGHT, render_overlays=palette_overlay, check_stale=false)
 	if status != .Ok {
 		fmt.eprintln("palette open failed", status, testui.last_turn_diagnostic(&handle))
 		if handle.runtime != nil { testui.close(&handle) }
 		return false
 	}
 	defer testui.close(&handle)
+	// The query field's caret blinks on the host clock and repaints by design.
+	alicorn.text_caret_blink_configure(handle.runtime, 0, false)
 	if !palette.open_palette(&app.state, handle.runtime) || testui.advance_time(&handle, 0) != .Ok {
 		fmt.eprintln("palette modal open failed", testui.last_turn_diagnostic(&handle))
 		return false
@@ -124,15 +127,19 @@ run_palette :: proc() -> bool {
 
 run_dialog :: proc() -> bool {
 	app := Dialog_App{}
+	// The stale check describes again after every turn, which these timings must not include.
 	handle, status := testui.open(&app, dialog_render, width=VIEWPORT_WIDTH,
-		height=VIEWPORT_HEIGHT, render_overlays=dialog_overlay)
+		height=VIEWPORT_HEIGHT, render_overlays=dialog_overlay, check_stale=false)
 	if status != .Ok {
 		fmt.eprintln("dialog open failed", status, testui.last_turn_diagnostic(&handle))
 		if handle.runtime != nil { testui.close(&handle) }
 		return false
 	}
 	defer testui.close(&handle)
-	if !dialog.open(&app.state, handle.runtime) || testui.advance_time(&handle, 0) != .Ok {
+	opened := dialog.open(&app.state, handle.runtime)
+	// This change happens outside a callback, so nothing else asks for a description.
+	alicorn.invalidate_root(handle.runtime, "reference benchmark opened the dialog")
+	if !opened || testui.advance_time(&handle, 0) != .Ok {
 		fmt.eprintln("dialog modal open failed", testui.last_turn_diagnostic(&handle))
 		return false
 	}

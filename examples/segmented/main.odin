@@ -41,7 +41,8 @@ App :: struct {
 	smoke:    bool,
 }
 
-initialize :: proc(app: ^App, rt: ^alicorn.Runtime) {
+initialize :: proc(app: ^App, window: ui.Application_Context) {
+	rt := ui.runtime_of(window)
 	app.recipe = segmented.Recipe{
 		track_surface_role=alicorn.style_extension_color_role_id("vendor.alikit.segmented", "track"),
 		indicator_surface_role=alicorn.style_extension_color_role_id("vendor.alikit.segmented", "indicator"),
@@ -137,14 +138,6 @@ main :: proc() {
 	}
 	app := App{selected=10, mode=.Follow_Focus, smoke=smoke}
 	app.items = VIEWS
-	ui.run(
-		&app,
-		render,
-		title="Alicorn - Segmented Control",
-		width=760,
-		height=480,
-		on_initialize=initialize,
-		on_stop=stop,
-		smoke=smoke,
-	)
+	program := ui.Program(App){render=render, on_initialize=initialize, on_stop=stop}
+	ui.run(&app, program, title="Alicorn - Segmented Control", width=760, height=480, smoke=smoke)
 }

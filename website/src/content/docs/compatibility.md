@@ -12,8 +12,8 @@ repository records the exact upstream revisions in
 
 | Dependency | Repository | Revision |
 | --- | --- | --- |
-| Alicorn | `https://github.com/Carnival-Science/Alicorn.git` | `dbd862a62643553aa0fba818bd16d85f15eb85b4` (`master`) |
-| AccessKit binding | `https://github.com/samanshaiza004/odin-accesskit.git` | `e290e5f55da9cfb5e5622e4a9e5be3b691a7b82b` |
+| Alicorn | `https://github.com/Carnival-Science/Alicorn.git` | `665b3d5b5a4bab4655fca2c9f131544d185720df` (`master`) |
+| AccessKit binding | `https://github.com/samanshaiza004/odin-accesskit.git` | `119494c05d1867bede38ce43175fd14c7b157efc` |
 
 The examples and tests are validated against that Alicorn revision. The documentation does not
 embed desktop application screenshots.

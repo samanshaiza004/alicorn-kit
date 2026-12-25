@@ -134,6 +134,6 @@ main :: proc() {
 	if !picker.init(&app.state) { return }
 	defer picker.destroy(&app.state)
 	app.state.selected_key = app.selected
-	ui.run(&app, render, title="Alicorn - Icon Picker Parts", width=760, height=560,
-		on_stop=stop, smoke=smoke)
+	program := ui.Program(App){render=render, on_stop=stop}
+	ui.run(&app, program, title="Alicorn - Icon Picker Parts", width=760, height=560, smoke=smoke)
 }

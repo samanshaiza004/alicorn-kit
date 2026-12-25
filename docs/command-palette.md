@@ -14,16 +14,16 @@ open shortcut. AliKit owns the query field, result-list interaction, selection
 by stable ID, modal containment, and focus restoration.
 
 The query buffer belongs to the component. If the native accessibility host
-sends `.Set_Value`, route the shared request queue from `ui.run`'s `on_wake`
-callback:
+sends `.Set_Value`, route the shared request queue from the
+`ui.Program`'s `on_wake` callback:
 
 ```odin
 import alicorn "alicorn:runtime"
 import ui "alicorn:ui"
 import palette "alikit:command_palette"
 
-on_wake :: proc(app: ^App, ctx: ui.Application_Context) {
-	rt := cast(^alicorn.Runtime)ctx
+on_wake :: proc(app: ^App, window: ui.Application_Context) {
+	rt := ui.runtime_of(window)
 	for {
 		request, found := alicorn.semantic_request_pop(rt)
 		if !found { break }
@@ -166,9 +166,9 @@ render_overlays :: proc(app: ^App, ctx: ^ui.UI) {
 	}
 }
 
-on_key :: proc(app: ^App, rt: ^ui.Runtime, key: ui.Application_Key) -> bool {
+on_key :: proc(app: ^App, window: ui.Application_Context, key: ui.Application_Key) -> bool {
 	if !app.palette_state.open && key == .Open_Command_Palette {
-		return palette.open_palette(&app.palette_state, rt)
+		return palette.open_palette(&app.palette_state, ui.runtime_of(window))
 	}
 	return false
 }
@@ -181,14 +181,8 @@ stop :: proc(app: ^App) {
 main :: proc() {
 	app = App{items=SAMPLE_ITEMS}
 	if !palette.init(&app.palette_state) { return }
-	ui.run(&app, render,
-		title="AliKit Command Palette",
-		width=760,
-		height=520,
-		on_stop=stop,
-		on_key=on_key,
-		render_overlays=render_overlays,
-	)
+	program := ui.Program(App){render=render, render_overlays=render_overlays, on_key=on_key, on_stop=stop}
+	ui.run(&app, program, title="AliKit Command Palette", width=760, height=520)
 }
 ```
 
@@ -291,8 +285,8 @@ result.
 
 ## Lifecycle and input
 
-When used with `ui.run`, pass `render_overlays` and call `build` from that hook,
-after the ordinary root has closed. `modal_overlay_begin` requires an empty
+When used with `ui.run`, set `render_overlays` in the `ui.Program` and call
+`build` from that hook, after the ordinary root has closed. `modal_overlay_begin` requires an empty
 container stack, so a palette built inside the application's root does not
 render. The palette registers its modal input scope during `build`; Alicorn
 routes navigation, dismissal, outside clicks, and query text changes

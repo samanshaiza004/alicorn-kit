@@ -127,6 +127,6 @@ main :: proc() {
 		if argument == "--smoke" { smoke = true }
 	}
 	app := App{selected_key=1, status="Navigate with the rail; the application accepts the route.", smoke=smoke}
-	ui.run(&app, render, title="Alicorn - Sidebar Parts", width=860, height=560,
-		on_stop=stop, smoke=smoke)
+	program := ui.Program(App){render=render, on_stop=stop}
+	ui.run(&app, program, title="Alicorn - Sidebar Parts", width=860, height=560, smoke=smoke)
 }

@@ -137,13 +137,6 @@ main :: proc() {
 	}
 	app := App{selected=101, smoke=smoke}
 	app.plans = PLANS
-	ui.run(
-		&app,
-		render,
-		title="Alicorn - Radio Parts",
-		width=720,
-		height=620,
-		on_stop=stop,
-		smoke=smoke,
-	)
+	program := ui.Program(App){render=render, on_stop=stop}
+	ui.run(&app, program, title="Alicorn - Radio Parts", width=720, height=620, smoke=smoke)
 }

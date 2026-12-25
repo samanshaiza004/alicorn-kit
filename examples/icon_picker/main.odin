@@ -186,18 +186,19 @@ render_overlays :: proc(app: ^App, ctx: ^ui.UI) {
 	}
 }
 
-on_key :: proc(app: ^App, rt: ^alicorn.Runtime, key: alicorn.Application_Key) -> bool {
+on_key :: proc(app: ^App, window: ui.Application_Context, key: alicorn.Application_Key) -> bool {
+	rt := ui.runtime_of(window)
 	#partial switch key {
 	case .Escape:
 		if app.nested_open {
 			app.nested_open = false
 			schedule_restore(app, rt, app.nested_opener)
-			alicorn.invalidate_root(rt, "icon picker example closed nested dialog")
+			ui.invalidate(window, "icon picker example closed nested dialog")
 			return true
 		}
 		if app.open_modal {
 			close_modal(app, rt)
-			alicorn.invalidate_root(rt, "icon picker example closed dialog")
+			ui.invalidate(window, "icon picker example closed dialog")
 			return true
 		}
 	case .Find:
@@ -205,27 +206,27 @@ on_key :: proc(app: ^App, rt: ^alicorn.Runtime, key: alicorn.Application_Key) ->
 		// anywhere in the dialog with ordinary state and a public focus request.
 		if app.open_modal {
 			_ = picker.request_search_focus(&app.icon)
-			alicorn.invalidate_root(rt, "icon picker example focused search")
+			ui.invalidate(window, "icon picker example focused search")
 			return true
 		}
 	case .Command_2:
 		app.appearance = .List if app.appearance == .Grid else .Grid
-		alicorn.invalidate_root(rt, "icon picker example switched appearance")
+		ui.invalidate(window, "icon picker example switched appearance")
 		return true
 	}
 	return false
 }
 
-on_pointer :: proc(app: ^App, rt: ^alicorn.Runtime, event: alicorn.Pointer_Event, target: alicorn.Node_ID) {
+on_pointer :: proc(app: ^App, window: ui.Application_Context, event: alicorn.Pointer_Event, target: alicorn.Node_ID) {
 	if event.kind != .Down || event.button != alicorn.POINTER_BUTTON_PRIMARY { return }
 	if app.open_modal && !app.nested_open && target == app.overlay_node {
-		close_modal(app, rt)
-		alicorn.invalidate_root(rt, "icon picker example dismissed by outside click")
+		close_modal(app, ui.runtime_of(window))
+		ui.invalidate(window, "icon picker example dismissed by outside click")
 	}
 }
 
-on_wake :: proc(app: ^App, ctx: ui.Application_Context) {
-	rt := cast(^alicorn.Runtime)ctx
+on_wake :: proc(app: ^App, window: ui.Application_Context) {
+	rt := ui.runtime_of(window)
 	for {
 		request, found := alicorn.semantic_request_pop(rt)
 		if !found { break }
@@ -234,7 +235,7 @@ on_wake :: proc(app: ^App, ctx: ui.Application_Context) {
 	}
 }
 
-initialize :: proc(app: ^App, rt: ^alicorn.Runtime) {
+initialize :: proc(app: ^App, window: ui.Application_Context) {
 	if !picker.init(&app.icon) {
 		return
 	}
@@ -256,18 +257,14 @@ main :: proc() {
 		if argument == "--smoke" { smoke = true }
 	}
 	app := App{smoke=smoke, appearance=.Grid}
-	ui.run(
-		&app,
-		render,
-		title="Alicorn - Icon Picker",
-		width=860,
-		height=560,
+	program := ui.Program(App){
+		render=render,
 		render_overlays=render_overlays,
 		on_initialize=initialize,
 		on_key=on_key,
 		on_pointer=on_pointer,
 		on_wake=on_wake,
 		on_stop=stop,
-		smoke=smoke,
-	)
+	}
+	ui.run(&app, program, title="Alicorn - Icon Picker", width=860, height=560, smoke=smoke)
 }

@@ -120,6 +120,6 @@ main :: proc() {
 		if argument == "--smoke" { smoke = true }
 	}
 	app := App{route=1, section=1, status="Change either control; both proposals are application-owned.", smoke=smoke}
-	ui.run(&app, render, title="Alicorn - Sidebar Composition", width=900, height=560,
-		on_stop=stop, smoke=smoke)
+	program := ui.Program(App){render=render, on_stop=stop}
+	ui.run(&app, program, title="Alicorn - Sidebar Composition", width=900, height=560, smoke=smoke)
 }

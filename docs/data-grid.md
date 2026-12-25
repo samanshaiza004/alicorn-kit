@@ -241,7 +241,7 @@ used until the `.Data_Grid` pattern addition lands.
 ## Compatibility
 
 This reference has been built and tested against Alicorn
-`dbd862a62643553aa0fba818bd16d85f15eb85b4`, the revision recorded in
+`665b3d5b5a4bab4655fca2c9f131544d185720df`, the revision recorded in
 [`dependencies.lock.json`](../dependencies.lock.json).
 
 ## Source map

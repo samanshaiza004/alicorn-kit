@@ -299,6 +299,6 @@ main :: proc() {
 	}
 	app := App{smoke=smoke}
 	initialize(&app)
-	ui.run(&app, render, title="Northstar · Projects", width=1280, height=800,
-		on_stop=stop, smoke=smoke)
+	program := ui.Program(App){render=render, on_stop=stop}
+	ui.run(&app, program, title="Northstar · Projects", width=1280, height=800, smoke=smoke)
 }

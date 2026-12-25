@@ -122,6 +122,6 @@ main :: proc() {
 		if argument == "--smoke" { smoke = true }
 	}
 	app := App{permission=1, status="Open the share dialog.", smoke=smoke}
-	ui.run(&app, render, title="Alicorn - Menu Composition", width=820, height=520,
-		render_overlays=render_overlays, on_stop=stop, smoke=smoke)
+	program := ui.Program(App){render=render, render_overlays=render_overlays, on_stop=stop}
+	ui.run(&app, program, title="Alicorn - Menu Composition", width=820, height=520, smoke=smoke)
 }

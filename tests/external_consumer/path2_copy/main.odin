@@ -159,14 +159,7 @@ main :: proc() {
 		status="The copied Radio Group and Menu keep their interaction contracts.",
 		smoke=smoke,
 	}
-	ui.run(
-		&app,
-		render,
-		title="Alicorn - AliKit external consumer (copied source)",
-		width=680,
-		height=520,
-		render_overlays=render_overlays,
-		on_stop=stop,
-		smoke=smoke,
-	)
+	program := ui.Program(App){render=render, render_overlays=render_overlays, on_stop=stop}
+	ui.run(&app, program, title="Alicorn - AliKit external consumer (copied source)",
+		width=680, height=520, smoke=smoke)
 }

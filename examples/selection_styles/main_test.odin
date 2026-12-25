@@ -3,11 +3,8 @@ package main
 import "core:testing"
 import alicorn "alicorn:runtime"
 import testui "alicorn:testui"
+import ui "alicorn:ui"
 import radio "alikit:radio_group"
-
-initialize_test :: proc(data: rawptr, rt: ^alicorn.Runtime) {
-	initialize((^App)(data), rt)
-}
 
 find_option :: proc(
 	handle: ^testui.Test_Handle(App), role: alicorn.Semantic_Role, name: string,
@@ -42,7 +39,7 @@ check_treatment_paint :: proc(t: ^testing.T, rt: ^alicorn.Runtime, style: Item_S
 test_style_switch_preserves_owners_and_selection :: proc(t: ^testing.T) {
 	app := App{radio_value=1, view_value=1}
 	_ = radio.request_focus(&app.radio_state)
-	handle, status := testui.open(&app, render, width=500, height=430, initialize=initialize_test)
+	handle, status := testui.open(&app, ui.Program(App){render=render, on_initialize=initialize}, width=500, height=430)
 	defer testui.close(&handle)
 	if !testing.expect(t, status == .Ok) { return }
 

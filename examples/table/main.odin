@@ -47,7 +47,8 @@ COLUMNS: [3]table.Column = {
 	{key=30, label="Status", width=110, align=.End},
 }
 
-initialize :: proc(app: ^App, rt: ^alicorn.Runtime) {
+initialize :: proc(app: ^App, window: ui.Application_Context) {
+	rt := ui.runtime_of(window)
 	app.allocator = base_runtime.heap_allocator()
 	app.query, app.initialized = ui.text_buffer("", app.allocator)
 	for index in 0..<ROW_COUNT {
@@ -193,9 +194,9 @@ stop :: proc(app: ^App) {
 	}
 }
 
-on_key :: proc(app: ^App, rt: ^alicorn.Runtime, key: alicorn.Application_Key) -> bool {
+on_key :: proc(app: ^App, window: ui.Application_Context, key: alicorn.Application_Key) -> bool {
 	_ = app
-	_ = rt
+	_ = window
 	_ = key
 	return false
 }
@@ -206,15 +207,6 @@ main :: proc() {
 		if argument == "--smoke" { smoke = true }
 	}
 	app := App{smoke=smoke}
-	ui.run(
-		&app,
-		render,
-		title="Alicorn - Table",
-		width=980,
-		height=640,
-		on_initialize=initialize,
-		on_key=on_key,
-		on_stop=stop,
-		smoke=smoke,
-	)
+	program := ui.Program(App){render=render, on_initialize=initialize, on_key=on_key, on_stop=stop}
+	ui.run(&app, program, title="Alicorn - Table", width=980, height=640, smoke=smoke)
 }

@@ -165,11 +165,11 @@ ring_track :: proc(
 	_ = alicorn.position_child(ctx, id, alicorn.positioned(0, 0))
 }
 
-tick :: proc(app: ^App, rt: ^alicorn.Runtime) {
+tick :: proc(app: ^App, window: ui.Application_Context) {
 	if !app.animate || app.smoke { return }
 	app.phase += 0.008
 	if app.phase > 1 { app.phase -= 1 }
-	alicorn.invalidate_root(rt, "progress parts example advanced indeterminate ring")
+	ui.invalidate(window, "progress parts example advanced indeterminate ring")
 }
 
 render :: proc(app: ^App, ctx: ^ui.UI) {
@@ -211,14 +211,6 @@ main :: proc() {
 		if argument == "--smoke" { smoke = true }
 	}
 	app := App{value=68, smoke=smoke}
-	ui.run(
-		&app,
-		render,
-		title="Alicorn - Progress Parts",
-		width=780,
-		height=520,
-		on_tick=tick,
-		on_stop=stop,
-		smoke=smoke,
-	)
+	program := ui.Program(App){render=render, on_tick=tick, on_stop=stop}
+	ui.run(&app, program, title="Alicorn - Progress Parts", width=780, height=520, smoke=smoke)
 }
