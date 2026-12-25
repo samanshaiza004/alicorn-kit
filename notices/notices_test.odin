@@ -26,7 +26,7 @@ runtime_initialize :: proc(state: rawptr, rt: ^alicorn.Runtime) {
 @(test)
 test_runtime_toast_renders_actions_and_uses_one_shot_deadline :: proc(t: ^testing.T) {
 	app := Runtime_App{}
-	handle, status := testui.open(
+	handle, status := testui.open_host(
 		&app,
 		runtime_render,
 		width=520,

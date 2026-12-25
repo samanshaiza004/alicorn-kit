@@ -101,7 +101,7 @@ parts_open :: proc(app: ^Parts_App, t: ^testing.T) -> (testui.Test_Handle(Parts_
 		app.options = Options{accessible_label="Icon choices", search_accessible_name="Search icons",
 			appearance=.Grid, columns=2, cell_size=44, cell_gap=6, row_height=34, max_visible_rows=4}
 	}
-	handle, status := testui.open(app, parts_render, width=420, height=360,
+	handle, status := testui.open_host(app, parts_render, width=420, height=360,
 		initialize=parts_initialize)
 	if !testing.expectf(t, status == .Ok, "the icon picker parts fixture should open: %v %s",
 		status, testui.last_turn_diagnostic(&handle)) {

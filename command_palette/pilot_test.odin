@@ -219,7 +219,7 @@ pilot_run_stock :: proc(metrics: ^Pilot_Metrics, allocation: ^Pilot_Allocation_S
 	allocator := mem.Allocator{procedure=pilot_allocator_proc, data=allocation}
 	if !init(&app.state, allocator) { return false }
 	defer destroy(&app.state)
-	handle, status := testui.open(
+	handle, status := testui.open_host(
 		&app,
 		width=640,
 		height=480,
@@ -339,7 +339,7 @@ pilot_run_parts :: proc(metrics: ^Pilot_Metrics, allocation: ^Pilot_Allocation_S
 	app.query = buffer
 	defer ui.text_buffer_destroy(&app.query)
 	app.state.selection.id = 1
-	handle, status := testui.open(
+	handle, status := testui.open_host(
 		&app,
 		width=640,
 		height=480,

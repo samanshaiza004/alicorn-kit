@@ -101,7 +101,7 @@ test_open :: proc(app: ^Test_App, t: ^testing.T, scale: f32 = 1) -> (testui.Test
 	buffer, ok := ui.text_buffer("")
 	if !ok { return {}, false }
 	app.query = buffer
-	handle, status := testui.open(
+	handle, status := testui.open_host(
 		app,
 		width=520,
 		height=420,

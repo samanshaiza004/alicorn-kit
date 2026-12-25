@@ -291,7 +291,7 @@ test_open :: proc(app: ^Test_App, t: ^testing.T, width := 640, height := 520, sc
 	if !init(&app.picker) { return {}, false }
 	app.selected_key = 1
 	app.picker.selected_key = 1
-	handle, status := testui.open(
+	handle, status := testui.open_host(
 		app,
 		render,
 		width=width,

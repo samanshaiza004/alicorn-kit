@@ -85,7 +85,7 @@ parts_key :: proc(data: rawptr, rt: ^alicorn.Runtime, key: alicorn.Application_K
 @(test)
 test_command_palette_public_result_parts_and_group :: proc(t: ^testing.T) {
 	app := Parts_App{}
-	handle, status := testui.open(&app, parts_build, width=520, height=360,
+	handle, status := testui.open_host(&app, parts_build, width=520, height=360,
 		initialize=parts_initialize, on_key=parts_key)
 	if !testing.expectf(t, status == .Ok, "the public parts fixture should open: %v %s",
 		status, testui.last_turn_diagnostic(&handle)) {
