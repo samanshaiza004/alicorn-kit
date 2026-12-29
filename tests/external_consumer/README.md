@@ -33,8 +33,8 @@ odin build path1_packages `
     -out:bin/external_consumer_path1.exe
 ```
 
-Add the pinned AccessKit compiler arguments from
-`<alicorn>/.deps/odin-accesskit/tools/bootstrap.ps1` for the native host.
+For the native host, add the compiler arguments that
+`<alicorn>/tools/build.ps1 -PrintConfig` prints.
 
 ## Path 2: `path2_copy`
 
