@@ -36,8 +36,8 @@ the component you want to own:
 1. **Import the complete component.** Add the AliKit checkout as a collection
    and import the package, for example
    `odin build . -collection:alicorn=<alicorn> -collection:alikit=<alicorn-kit>`.
-   The native host also needs the pinned AccessKit SDK arguments described by
-   `alicorn/.deps/odin-accesskit/tools/bootstrap.ps1`.
+   The native host also needs the compiler arguments that Alicorn prints with
+   `alicorn/tools/build.ps1 -PrintConfig` (`build.sh --print-config`).
 2. **Import and compose the parts.** Pass the same collections and call the
    package's `*_begin` / part / `*_end` procedures. The complete wrappers are
    built from those same parts.

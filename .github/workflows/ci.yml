@@ -38,7 +38,6 @@ jobs:
         run: |
           $lock = Get-Content -LiteralPath dependencies.lock.json -Raw | ConvertFrom-Json
           "alicorn=$($lock.alicorn.revision)" >> $env:GITHUB_OUTPUT
-          "accesskit=$($lock.accesskit_binding.revision)" >> $env:GITHUB_OUTPUT
 
       - name: Install Odin
         uses: laytan/setup-odin@v2
@@ -52,13 +51,6 @@ jobs:
           repository: Carnival-Science/Alicorn
           ref: ${{ steps.dependency-pins.outputs.alicorn }}
           path: alicorn
-
-      - name: Check out pinned AccessKit binding
-        uses: actions/checkout@v4
-        with:
-          repository: samanshaiza004/odin-accesskit
-          ref: ${{ steps.dependency-pins.outputs.accesskit }}
-          path: alicorn/.deps/odin-accesskit
 
       - name: Cache AccessKit C SDK
         uses: actions/cache@v4

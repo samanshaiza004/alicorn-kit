@@ -19,36 +19,13 @@ if (-not $ConsumerRoot) {
 }
 $ConsumerRoot = [IO.Path]::GetFullPath($ConsumerRoot)
 
-$AlicornHead = (& git -C $AlicornRoot rev-parse HEAD).Trim()
-if ($LASTEXITCODE -ne 0 -or $AlicornHead -cne $Lock.alicorn.revision) {
-    throw "Alicorn must be checked out at the locked revision $($Lock.alicorn.revision); found '$AlicornHead'."
-}
-$AlicornAccessKitPin = Get-Content -LiteralPath (Join-Path $AlicornRoot 'dependencies\odin-accesskit.json') -Raw | ConvertFrom-Json
-if ($AlicornAccessKitPin.repository -cne $Lock.accesskit_binding.repository -or
-    $AlicornAccessKitPin.commit -cne $Lock.accesskit_binding.revision) {
-    throw 'AliKit and Alicorn AccessKit binding pins disagree; update dependencies.lock.json deliberately.'
-}
-$AccessKitRoot = Join-Path $AlicornRoot '.deps\odin-accesskit'
-$AccessKitHead = (& git -C $AccessKitRoot rev-parse HEAD).Trim()
-if ($LASTEXITCODE -ne 0 -or $AccessKitHead -cne $Lock.accesskit_binding.revision) {
-    throw "AccessKit binding must be checked out at $($Lock.accesskit_binding.revision); found '$AccessKitHead'."
-}
-
-$OdinCommand = Get-Command -Name $Odin -CommandType Application -ErrorAction Stop | Select-Object -First 1
-$OdinPath = $OdinCommand.Source
-$OdinRoot = Split-Path -Parent $OdinPath
-$SDL3 = Join-Path $OdinRoot 'vendor\sdl3\SDL3.dll'
-if (-not (Test-Path -LiteralPath $SDL3 -PathType Leaf) -or (Get-Item -LiteralPath $SDL3).Length -lt 100000) {
-    throw "A valid SDL3.dll was not found under '$OdinRoot\vendor\sdl3'."
-}
-
-$AccessKitSdk = & (Join-Path $AccessKitRoot 'tools\bootstrap.ps1') -CacheRoot (Join-Path $AlicornRoot '.deps\accesskit')
-if ($LASTEXITCODE -ne 0 -or -not $AccessKitSdk -or -not $AccessKitSdk.CompilerArguments) {
-    throw 'Could not prepare the pinned AccessKit SDK.'
-}
-$CompilerArguments = @("-collection:accesskit=$AccessKitRoot") + @($AccessKitSdk.CompilerArguments)
+. "$PSScriptRoot\alicorn_build.ps1"
+$Contract = Get-AlicornBuildContract -AlicornRoot $AlicornRoot -Lock $Lock -Odin $Odin
+$OdinPath = $Contract.odin.executable
 $AlicornCollection = "-collection:alicorn=$AlicornRoot"
 $AliKitCollection = "-collection:alikit=$RepoRoot"
+# Each build below names the source collections it is meant to use.
+$CompilerArguments = @($Contract.odin.compilerArguments | Where-Object { $_ -notlike '-collection:alicorn=*' })
 
 function Read-Text([string]$Path) {
     return [IO.File]::ReadAllText($Path)
@@ -233,7 +210,7 @@ function New-Consumer([object]$Manifest) {
         }
     }
 
-    Copy-Item -LiteralPath $SDL3 -Destination (Join-Path $ConsumerRoot 'bin\SDL3.dll') -Force
+    Copy-AlicornRuntime -Contract $Contract -Destination (Join-Path $ConsumerRoot 'bin')
 
     $notes = @"
 # Generated external consumer
@@ -266,9 +243,9 @@ Keep the vendor directory together.
 
 - A collection import is the supported package path; source-copy consumers must
   copy the declared dependency files too and rewrite the intra-AliKit imports.
-- SDL3.dll must sit beside the executable (the harness copies it to bin/).
-- The AccessKit static SDK collection and linker flags are required by Alicorn's
-  native SDL_GPU host at the pinned revision.
+- The runtimeFiles in Alicorn's build contract must sit beside the executable
+  (the harness copies them to bin/).
+- The compiler arguments come from ``alicorn\tools\build.ps1 -PrintConfig``.
 "@
     Write-Text (Join-Path $ConsumerRoot 'BUILD_NOTES.md') $notes
     return [pscustomobject]@{ Path1 = $Path1; Path2 = $Path2; Notes = (Join-Path $ConsumerRoot 'BUILD_NOTES.md') }
