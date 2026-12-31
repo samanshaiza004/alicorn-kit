@@ -25,6 +25,9 @@ try {
     & $OdinPath test tree_model '-define:ODIN_TEST_THREADS=1' "-out:$(Join-Path $OutputRoot 'tree_model_tests.exe')"
     if ($LASTEXITCODE -ne 0) { throw 'AliKit tree model tests failed.' }
 
+    & $OdinPath test editor_model '-define:ODIN_TEST_THREADS=1' "-out:$(Join-Path $OutputRoot 'editor_model_tests.exe')"
+    if ($LASTEXITCODE -ne 0) { throw 'AliKit editor model tests failed.' }
+
     $ThemeContractTestArgs = @(
         'test', 'theme_contract',
         '-define:ODIN_TEST_THREADS=1',

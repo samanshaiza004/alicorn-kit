@@ -1509,6 +1509,19 @@
   ],
   "supportingPackages": [
     {
+      "id": "editor-model",
+      "name": "Editor Model",
+      "package": "alikit:editor_model",
+      "purpose": "Pure source/display byte-coordinate mapping and minimal caret/selection navigation over caller-owned source windows.",
+      "source": [
+        "editor_model/model.odin"
+      ],
+      "tests": [
+        "editor_model/model_test.odin"
+      ],
+      "dependencies": []
+    },
+    {
       "id": "palette-model",
       "name": "Palette Model",
       "package": "alikit:palette_model",
