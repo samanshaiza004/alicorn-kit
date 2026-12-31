@@ -9,8 +9,8 @@ AliKit currently provides a Command Palette, Palette Parts, Tree View, Icon
 Picker, Radio Group, Segmented Control, Progress, Notices, Sidebar, static
 Table, interactive Data Grid, Dialog, Menu, and Scroll Area. Pilot additions
 include a multiline Editor View and a Terminal View for recorded TVS1 snapshots.
-Supporting packages provide reusable selection behavior, palette/tree models, table
-presentation, and theme-contract validation. The
+Supporting packages provide reusable selection behavior, palette/tree models,
+table presentation, and theme-contract validation. The
 [component catalog](docs/components.md) is the complete package inventory.
 Applications own domain state, ranking, route selection, and dispatch; AliKit
 owns reusable interaction behavior, semantics, and composable presentation

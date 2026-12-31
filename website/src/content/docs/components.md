@@ -6,7 +6,8 @@ description: The AliKit packages available today, their ownership boundary, and 
 AliKit is a small, optional set of source-level Odin packages built on Alicorn. It does not add
 another runtime, component lifecycle, or application state store. This catalog describes the
 packages that exist today. Detailed in-site pages include runnable examples, copyable source,
-contracts, tests, APIs, and limits; Terminal View links to its repository guide and example.
+contracts, tests, APIs, and limits; the pilot Editor and Terminal Views link to their repository
+guides and examples.
 
 For practical sizing, alignment, virtual-list, and overflow patterns, see the
 [layout cookbook](../authoring/layout-cookbook/).
