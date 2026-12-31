@@ -28,6 +28,26 @@ try {
     & $OdinPath test editor_model '-define:ODIN_TEST_THREADS=1' "-out:$(Join-Path $OutputRoot 'editor_model_tests.exe')"
     if ($LASTEXITCODE -ne 0) { throw 'AliKit editor model tests failed.' }
 
+    $EditorViewTestArgs = @(
+        'test', 'editor_view',
+        '-define:ODIN_TEST_THREADS=1',
+        $AlicornCollection,
+        $AliKitCollection,
+        "-out:$(Join-Path $OutputRoot 'editor_view_tests.exe')"
+    ) + $CompilerArguments
+    & $OdinPath @EditorViewTestArgs
+    if ($LASTEXITCODE -ne 0) { throw 'AliKit editor view tests failed.' }
+
+    $NotepadTestArgs = @(
+        'test', 'examples/notepad',
+        '-define:ODIN_TEST_THREADS=1',
+        $AlicornCollection,
+        $AliKitCollection,
+        "-out:$(Join-Path $OutputRoot 'notepad_tests.exe')"
+    ) + $CompilerArguments
+    & $OdinPath @NotepadTestArgs
+    if ($LASTEXITCODE -ne 0) { throw 'AliKit Notepad TestUI suite failed.' }
+
     $ThemeContractTestArgs = @(
         'test', 'theme_contract',
         '-define:ODIN_TEST_THREADS=1',
@@ -157,6 +177,16 @@ try {
     ) + $CompilerArguments
     & $OdinPath @ScrollAreaTestArgs
     if ($LASTEXITCODE -ne 0) { throw 'AliKit scroll area tests failed.' }
+
+    $TerminalViewTestArgs = @(
+        'test', 'terminal_view',
+        '-define:ODIN_TEST_THREADS=1',
+        $AlicornCollection,
+        $AliKitCollection,
+        "-out:$(Join-Path $OutputRoot 'terminal_view_tests.exe')"
+    ) + $CompilerArguments
+    & $OdinPath @TerminalViewTestArgs
+    if ($LASTEXITCODE -ne 0) { throw 'AliKit terminal view tests failed.' }
 
     $MenuTestArgs = @(
         'test', 'menu',
@@ -398,6 +428,15 @@ try {
     & $OdinPath @ScrollAreaExampleArgs
     if ($LASTEXITCODE -ne 0) { throw 'AliKit native scroll area example failed to compile.' }
 
+    $TerminalViewExampleArgs = @(
+        'build', (Join-Path $RepoRoot 'examples\terminal_viewer'),
+        $AlicornCollection,
+        $AliKitCollection,
+        "-out:$(Join-Path $OutputRoot 'terminal_viewer_example.exe')"
+    ) + $CompilerArguments
+    & $OdinPath @TerminalViewExampleArgs
+    if ($LASTEXITCODE -ne 0) { throw 'AliKit native terminal viewer example failed to compile.' }
+
     $MenuExampleArgs = @(
         'build', (Join-Path $RepoRoot 'examples\menu'),
         $AlicornCollection,
@@ -442,6 +481,15 @@ try {
     ) + $CompilerArguments
     & $OdinPath @DialogQuickStartArgs
     if ($LASTEXITCODE -ne 0) { throw 'AliKit dialog quick-start failed to compile.' }
+
+    $NotepadExampleArgs = @(
+        'build', (Join-Path $RepoRoot 'examples\notepad'),
+        $AlicornCollection,
+        $AliKitCollection,
+        "-out:$(Join-Path $OutputRoot 'notepad_example.exe')"
+    ) + $CompilerArguments
+    & $OdinPath @NotepadExampleArgs
+    if ($LASTEXITCODE -ne 0) { throw 'AliKit native Notepad example failed to compile.' }
     $PalettePartsExampleArgs = @(
         'build', (Join-Path $RepoRoot 'examples\palette_parts'),
         $AlicornCollection,

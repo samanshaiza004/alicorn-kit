@@ -233,7 +233,7 @@ arguments are added by the harness exactly as `tools/test.ps1` does.
     odin build path2_copy -collection:alicorn=$AlicornRoot -out:bin/external_consumer_path2.exe
     bin/external_consumer_path2.exe --smoke
 
-`vendor/` contains the declared source closures for all 14 catalog components,
+`vendor/` contains the declared source closures for all 16 catalog components,
 including shared dependencies such as `selection`, `theme_contract`,
 `palette_model`, `palette_parts`, `tree_model`, and `table_core`. Every copied
 component imports its local sibling packages; no AliKit collection is present.

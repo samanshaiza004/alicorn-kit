@@ -5,8 +5,9 @@ description: The AliKit packages available today, their ownership boundary, and 
 
 AliKit is a small, optional set of source-level Odin packages built on Alicorn. It does not add
 another runtime, component lifecycle, or application state store. This catalog describes the
-packages that exist today; every entry links to a page with a runnable example, copyable source,
-contract, tests, API, and limits.
+packages that exist today. Detailed in-site pages include runnable examples, copyable source,
+contracts, tests, APIs, and limits; the pilot Editor and Terminal Views link to their repository
+guides and examples.
 
 For practical sizing, alignment, virtual-list, and overflow patterns, see the
 [layout cookbook](../authoring/layout-cookbook/).
@@ -31,6 +32,8 @@ The component-by-component audit coverage and remaining validation limits are re
 | [`alikit:data_grid`](data-grid/) | An interactive dataset grid with one Tab stop, roving cell focus, selection publication, sort proposals, and essential virtualization. | [Data Grid](data-grid/) |
 | [`alikit:dialog`](dialog/) | Composable Dialog and Alert Dialog parts with dismissal policy, initial focus, focus restoration, and nested overlays. | [Dialog](dialog/) |
 | [`alikit:scroll_area`](scroll-area/) | Bounded or intrinsic retained scrolling with keyboard navigation, Scroll View semantics, and scrollbar part geometry. | [Scroll Area](scroll-area/) |
+| [`alikit:editor_view`](https://github.com/samanshaiza004/alicorn-kit/blob/main/docs/editor-view.md) | A pilot caller-owned multiline editor with grapheme navigation, wrapping, pointer selection, clipboard requests, and native IME composition. | [Editor View guide](https://github.com/samanshaiza004/alicorn-kit/blob/main/docs/editor-view.md) |
+| [`alikit:terminal_view`](https://github.com/samanshaiza004/alicorn-kit/blob/main/docs/terminal-viewer.md) | A pilot viewer for recorded TVS1 snapshots with virtual rows, cursor metadata, scrolling, and UTF-8 text selection. | [Terminal View guide](https://github.com/samanshaiza004/alicorn-kit/blob/main/docs/terminal-viewer.md) |
 | [`alikit:table_core`](../manifest/) | Shared presentation for Table and Data Grid: column/cell/row shapes, tracks, headers, and cell semantics. | Support package |
 | [`alikit:palette_model`](../manifest/) | Filtering and navigating a caller-owned list without UI dependencies. | Model package |
 | [`alikit:tree_model`](../manifest/) | UI-independent tree-row validation, keyboard navigation, stable focus/selection, and paged-window reconciliation. | Model package |
@@ -63,7 +66,7 @@ AliKit is source-level Odin with three authoring paths:
    `-collection:alicorn=<alicorn>`; copying a single component file may omit dependencies.
 
 `tools/validate_external_consumer.ps1` generates a standalone consumer outside the repository,
-builds the collection-import path and copied sources for all 14 catalog components, and runs native
+builds the collection-import path and copied sources for all 16 catalog components, and runs native
 smokes. `components.json` records every copy recipe and exact package dependencies.
 
 ## Choosing a result-list path
@@ -83,7 +86,7 @@ palette. See [Palette Parts](palette-parts/).
 
 ## Not in AliKit yet
 
-Calendars, color pickers, split panes, terminals, and rich editors are not available. The P0
+Calendars, color pickers, split panes, full terminal emulators, and rich code editors are not available. Editor View is a pilot plain multiline editor. Terminal View presents recorded TVS1 snapshots without owning a process or terminal protocol. The P0
 table is non-spanned; row/column spans, built-in sorting/filtering, and cell editing are P1 or
 application policy. A tree-style sidebar with nested sections is a later Sidebar variant.
 

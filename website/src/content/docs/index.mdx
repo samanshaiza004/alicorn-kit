@@ -25,13 +25,13 @@ component lifecycle.
 
 ## Runnable examples
 
-Each catalog page documents a source-level Odin component and links to a complete native application example. The catalog pages do not include screenshots of the desktop applications.
+Each catalog entry documents or links to a source-level Odin component and its complete native application example. The catalog does not include screenshots of the desktop applications.
 
 ## Reference layouts
 
 These three authored vector targets show the layout and content used by the reference examples. They are design illustrations, not captures of Alicorn output or pixel-match claims.
 
-Each of the 14 component pages also includes a component-specific authored target, so the catalog covers more than the three benchmark applications. Those targets illustrate a possible use of the component and do not claim that the runnable example has been visually matched.
+The in-site component pages include component-specific authored targets, so the catalog covers more than the three benchmark applications. Those targets illustrate a possible use of the component and do not claim that the runnable example has been visually matched.
 
 <div class="reference-gallery">
   <ReferencePreview
@@ -158,11 +158,25 @@ Each of the 14 component pages also includes a component-specific authored targe
     purpose="Bounded or intrinsic retained scrolling with keyboard input and accessible viewport semantics."
     badges={['component', 'scrolling', 'accessibility']}
   />
+  <CatalogCard
+    href="https://github.com/samanshaiza004/alicorn-kit/blob/main/docs/editor-view.md"
+    title="Editor View"
+    packageName="alikit:editor_view"
+    purpose="Pilot caller-owned multiline text editing with grapheme navigation, wrapped layout, pointer selection, clipboard requests, and native IME composition."
+    badges={['component', 'text editing']}
+  />
+  <CatalogCard
+    href="https://github.com/samanshaiza004/alicorn-kit/blob/main/docs/terminal-viewer.md"
+    title="Terminal View"
+    packageName="alikit:terminal_view"
+    purpose="Pilot viewer for recorded TVS1 snapshots with scrollable UTF-8 rows, cursor metadata, and text selection."
+    badges={['component', 'recorded snapshots']}
+  />
 </div>
 
 ## How to read a component page
 
-Every page follows the same order so the five-point Alicorn authoring standard stays inspectable:
+Every detailed in-site page follows the same order so the five-point Alicorn authoring standard stays inspectable:
 
 | Five-point standard | Where it appears |
 | --- | --- |
@@ -172,7 +186,7 @@ Every page follows the same order so the five-point Alicorn authoring standard s
 | Keyboard and accessibility contracts | **Keyboard and accessibility contract** |
 | `testui` conformance examples | **Conformance tests** |
 
-Each page also lists the public API, known limits, the exact Alicorn pin used for validation,
+Each detailed in-site page also lists the public API, known limits, the exact Alicorn pin used for validation,
 and a source map back to the package, tests, example, and theme data. The
 [Alicorn component-authoring standard](https://github.com/Carnival-Science/Alicorn/blob/master/docs/component-authoring.md)
 is the upstream reference for the split between Alicorn, AliKit, and the application.
@@ -190,7 +204,7 @@ with them. Consume the exact Alicorn revision recorded in
 
 ## Not in AliKit yet
 
-Calendars, color pickers, split panes, terminals, and rich editors are not components here. The
+Calendars, color pickers, split panes, full terminal emulators, and rich editors are not components here. Terminal View presents recorded TVS1 snapshots without owning a process or terminal protocol. The
 P0 table is non-spanned. Built-in sorting, filtering, and editing are application policy. A
 nested tree sidebar is a later Sidebar variant. Add a component only when a real application
 need demonstrates reusable behavior.
