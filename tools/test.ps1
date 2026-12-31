@@ -178,6 +178,16 @@ try {
     & $OdinPath @ScrollAreaTestArgs
     if ($LASTEXITCODE -ne 0) { throw 'AliKit scroll area tests failed.' }
 
+    $TerminalViewTestArgs = @(
+        'test', 'terminal_view',
+        '-define:ODIN_TEST_THREADS=1',
+        $AlicornCollection,
+        $AliKitCollection,
+        "-out:$(Join-Path $OutputRoot 'terminal_view_tests.exe')"
+    ) + $CompilerArguments
+    & $OdinPath @TerminalViewTestArgs
+    if ($LASTEXITCODE -ne 0) { throw 'AliKit terminal view tests failed.' }
+
     $MenuTestArgs = @(
         'test', 'menu',
         '-define:ODIN_TEST_THREADS=1',
@@ -417,6 +427,15 @@ try {
     ) + $CompilerArguments
     & $OdinPath @ScrollAreaExampleArgs
     if ($LASTEXITCODE -ne 0) { throw 'AliKit native scroll area example failed to compile.' }
+
+    $TerminalViewExampleArgs = @(
+        'build', (Join-Path $RepoRoot 'examples\terminal_viewer'),
+        $AlicornCollection,
+        $AliKitCollection,
+        "-out:$(Join-Path $OutputRoot 'terminal_viewer_example.exe')"
+    ) + $CompilerArguments
+    & $OdinPath @TerminalViewExampleArgs
+    if ($LASTEXITCODE -ne 0) { throw 'AliKit native terminal viewer example failed to compile.' }
 
     $MenuExampleArgs = @(
         'build', (Join-Path $RepoRoot 'examples\menu'),

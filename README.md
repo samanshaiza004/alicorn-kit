@@ -7,9 +7,9 @@ UI tree, state store, or application lifecycle.
 
 AliKit currently provides a Command Palette, Palette Parts, Tree View, Icon
 Picker, Radio Group, Segmented Control, Progress, Notices, Sidebar, static
-Table, interactive Data Grid, Dialog, Menu, Scroll Area, and a pilot multiline
-Editor View. Supporting
-packages provide reusable selection behavior, palette/tree models, table
+Table, interactive Data Grid, Dialog, Menu, and Scroll Area. Pilot additions
+include a multiline Editor View and a Terminal View for recorded TVS1 snapshots.
+Supporting packages provide reusable selection behavior, palette/tree models, table
 presentation, and theme-contract validation. The
 [component catalog](docs/components.md) is the complete package inventory.
 Applications own domain state, ranking, route selection, and dispatch; AliKit
@@ -32,10 +32,14 @@ The v0.3 P0 sprint introduced:
 - a collapsed/expanded navigation rail with a proposed app-owned route;
 - a virtualized, non-spanned table with nested table/row/cell semantics.
 
-Every component follows Alicorn's five-point component-authoring standard:
+Composable controls follow Alicorn's five-point component-authoring standard:
 copyable implementation, composable parts, recipe/style/theme contract,
 keyboard and accessibility contract, and `testui` conformance tests. Each has a
 native example and a docs page.
+
+Terminal View is a single-file pilot for recorded TVS1 snapshots. It presents
+scrollable UTF-8 rows, cursor metadata, and text selection; it does not run a
+terminal process or interpret terminal protocol bytes.
 
 Built-in palette matching is ASCII case-insensitive substring search.
 Caller-filtered mode preserves an application's own matching and ranking. Tree
@@ -79,6 +83,8 @@ command services.
   geometry.
 - [Editor View guide](docs/editor-view.md) - caller-owned text, editing
   requests, clipboard, IME composition, and the Notepad reference application.
+- [Terminal View guide](docs/terminal-viewer.md) - recorded TVS1 snapshots,
+  viewport rows, cursor metadata, text selection, and row updates.
 - [Issue 3 research record](docs/research/issue-003-parts-pilot.md) - inventory,
   measured stock-vs-parts comparison, contract coverage, and GO/NO-GO.
 - [Issue 4 research record](docs/research/issue-004-v03-components.md) - pin
@@ -113,6 +119,7 @@ command services.
   grapheme/word navigation.
 - `editor_view/` - interactive multiline text presentation over application-
   owned document bytes.
+- `terminal_view/` - recorded TVS1 terminal snapshot viewing and row updates.
 - `table_core/` - shared Table and Data Grid presentation.
 - `examples/` - runnable consumers for every component, including the parts-based palette.
 - `tests/` - the external-consumer fixture templates used by `tools/validate_external_consumer.ps1`.
@@ -124,7 +131,7 @@ command services.
 
 The Windows CI workflow checks the UI-independent models, retained-runtime
 interaction tests, the v0.3 component suites, every native example, the
-parts-based palette, the copyable icon picker, and all 14 external source-copy
+parts-based palette, the copyable icon picker, and all 16 external source-copy
 recipes against the exact Alicorn and AccessKit binding commits in
 `dependencies.lock.json`.
 To run the same checks locally, place the pinned Alicorn checkout at `./alicorn`
@@ -140,7 +147,7 @@ arguments for the native host.
 
 The phase-6 external-consumer check generates a standalone project outside the
 repository, builds one application that imports packages through the `alikit`
-collection and one that compiles copied source closures for all 14 catalog
+collection and one that compiles copied source closures for all 16 catalog
 components without the AliKit collection, then runs both native smokes:
 
 ```powershell

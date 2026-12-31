@@ -1513,7 +1513,8 @@
       "kind": "component",
       "status": "pilot",
       "purpose": "Present and interact with caller-owned multiline UTF-8 text using grapheme navigation, wrapped layout, pointer selection, clipboard requests, and native IME composition.",
-      "page": "/components/editor-view/",
+      "page": "https://github.com/samanshaiza004/alicorn-kit/blob/main/docs/editor-view.md",
+      "referencePreview": false,
       "source": [
         "editor_view/editor_view.odin"
       ],
@@ -1583,6 +1584,94 @@
         },
         "collectionRequired": false,
         "note": "Copy both packages into sibling directories and apply the declared import rewrite. Alicorn remains the only external source dependency."
+      }
+    },
+    {
+      "id": "terminal-view",
+      "name": "Terminal View",
+      "package": "alikit:terminal_view",
+      "kind": "component",
+      "status": "pilot",
+      "purpose": "Present recorded TVS1 terminal snapshots as scrollable, selectable UTF-8 viewport rows with cursor metadata and row-diff helpers.",
+      "page": "https://github.com/samanshaiza004/alicorn-kit/blob/main/docs/terminal-viewer.md",
+      "referencePreview": false,
+      "source": [
+        "terminal_view/terminal_view.odin"
+      ],
+      "tests": [
+        "terminal_view/terminal_view_test.odin"
+      ],
+      "example": "examples/terminal_viewer/main.odin",
+      "dependencies": [
+        "alicorn:runtime",
+        "alicorn:text_interaction",
+        "alicorn:ui"
+      ],
+      "ownedState": "State (retained scroll owner, visible row range, UTF-8 selection and pointer-drag state)",
+      "applicationOwns": [
+        "terminal process and protocol handling",
+        "TVS1 snapshot acquisition and backing-byte lifetime",
+        "when to provide the next snapshot",
+        "application commands and dispatch"
+      ],
+      "parts": [
+        "TVS1 decoder and borrowed Snapshot",
+        "viewport row lookup and row-diff helpers",
+        "status line with cursor and scrollback metadata",
+        "focusable Scroll_View with stable keyed viewport rows",
+        "non-activating row groups with selectable static text"
+      ],
+      "keyboard": [
+        "Left/Right move by one grapheme",
+        "Up/Down move by one viewport row",
+        "Page Up/Page Down move by ten rows",
+        "Home/End move to the current row's text edges",
+        "Shift extends text selection; pointer drag selects text",
+        "Wheel input scrolls the viewport"
+      ],
+      "accessibility": [
+        "One focusable Scroll_View with an accessible label",
+        "Rows are non-activating Group nodes with Static_Text children",
+        "Status text reports terminal dimensions, cursor coordinates, screen, and scrollback count",
+        "Text selection is rendered visually but is not published as an assistive-technology selection action"
+      ],
+      "themeRoles": {
+        "row_surface_role": "Surface",
+        "cursor_row_surface_role": "Subtle_Surface",
+        "status_text_role": "Muted_Text",
+        "text_font": "Monospace"
+      },
+      "api": [
+        "TVS1_HEADER_SIZE",
+        "TVS1_FLAG_ALTERNATE_SCREEN",
+        "TVS1_FLAG_CURSOR_VISIBLE",
+        "Snapshot",
+        "Decode_Error",
+        "Row_Update",
+        "Row_Diff",
+        "Point",
+        "Selection",
+        "State",
+        "Options",
+        "DEFAULT_OPTIONS",
+        "decode_tvs1",
+        "row_text",
+        "diff_rows",
+        "build"
+      ],
+      "limits": [
+        "TVS1 carries viewport text and cursor metadata but no cell widths, text attributes, or historical scrollback contents",
+        "The cursor row is highlighted, but the exact glyph column cannot be placed without a terminal-column to UTF-8 mapping",
+        "The component does not start a terminal process or interpret terminal protocol bytes",
+        "Headless tests do not validate native platform accessibility behavior"
+      ],
+      "copy": {
+        "sources": [
+          "terminal_view/terminal_view.odin"
+        ],
+        "importRewrites": {},
+        "collectionRequired": false,
+        "note": "Copy the single component file and keep the pinned Alicorn dependencies. No AliKit collection or intra-AliKit package is needed."
       }
     }
   ],

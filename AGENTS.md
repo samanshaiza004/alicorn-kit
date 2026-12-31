@@ -35,7 +35,7 @@ storage.
 Run `./tools/test.ps1 -Odin odin` on Windows. It checks the models, retained
 component behavior, canonical native examples, the parts-based palette, the
 icon picker (including the `alicorn:testui` modal pattern check), the v0.3
-radio/progress/notices/sidebar/table/data_grid/scroll_area/menu/dialog
+radio/progress/notices/sidebar/table/data_grid/scroll_area/terminal_view/menu/dialog
 suites, the sidebar's `.Roving_List` and the dialog's `.Modal_Dialog` patterns,
 and a copied-source build against the pinned dependencies. Headless
 tests do not validate operating-system IME candidate windows, physical
@@ -45,7 +45,7 @@ smoke coverage.
 
 Run `./tools/validate_external_consumer.ps1 -Odin odin` to build that suite's
 fixture from outside the repository: one consumer imports packages through the
-`alikit` collection, and one consumes the declared source closures for all 14
+`alikit` collection, and one consumes the declared source closures for all 16
 catalog components without the AliKit collection. Native builds still use the
 pinned AccessKit compiler arguments. The harness audits
 `components.json` dependencies, test/example paths, and copy recipes as part of

@@ -50,11 +50,11 @@ the component you want to own:
    builds still use Alicorn's pinned AccessKit compiler arguments. Copying a
    single component file may omit dependencies.
 
-`components.json` records a copy recipe for all 14 current catalog components
+`components.json` records a copy recipe for all 16 current catalog components
 and the exact package dependencies for every entry.
 [`tools/validate_external_consumer.ps1`](../tools/validate_external_consumer.ps1)
 generates a standalone project outside the repository, builds both the
-collection-import path and all 14 copied source closures, and runs native
+collection-import path and all 16 copied source closures, and runs native
 smokes.
 
 The [Command Palette Quick Start](../examples/command_palette_quick_start/main.odin)
@@ -123,9 +123,14 @@ in the documentation. Rebuild it with
 
 ## Not in AliKit yet
 
-Calendars, color pickers, split panes, terminals, and code editors are not
-available AliKit components. Editor View is a pilot plain multiline editor.
-Tables and data grids are non-spanned; row/column spans, built-in sorting/filtering, submenus, and cell editing are P1 or application policy. A per-node scrollbar style override is not available at the pinned Alicorn revision. A tree-style sidebar with nested sections is a later Sidebar variant. Add a
+Calendars, color pickers, split panes, full terminal emulators, and code
+editors are not available AliKit components. Editor View is a pilot plain
+multiline editor. Terminal View presents recorded TVS1 snapshots and does
+not own a process or terminal protocol. Tables and data grids are
+non-spanned; row/column spans, built-in sorting/filtering, submenus, and
+cell editing are P1 or application policy. A per-node scrollbar style
+override is not available at the pinned Alicorn revision. A tree-style
+sidebar with nested sections is a later Sidebar variant. Add a
 component when a real application need demonstrates reusable behavior; keep
 application-specific data and policy in the application, and keep independent
 domain engines outside the UI runtime where practical.
