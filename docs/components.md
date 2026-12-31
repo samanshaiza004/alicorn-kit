@@ -9,6 +9,7 @@ store. This catalog describes the packages that exist today.
 | Package | Use it for | Ownership |
 | --- | --- | --- |
 | `alikit:palette_model` | Filtering and navigating a caller-owned list without UI dependencies | The application owns items, stable IDs, ranking, and activation. The model borrows item text and stores selection by ID. |
+| `alikit:editor_model` | Source/display byte-coordinate mapping and minimal caret/selection navigation over borrowed source windows | The application owns source and display text, span storage, revisions, window identity, and editing policy. The model stores only caret/selection coordinates. |
 | `alikit:command_palette` | An accessible modal palette with a controlled query, selection, keyboard navigation, virtualized results, public result parts, and focus restoration | The application owns command discovery and dispatch. AliKit owns palette interaction and presentation. |
 | `alikit:tree_model` | UI-independent tree-row validation, keyboard navigation, stable focus/selection, and paged-window reconciliation | The application owns the hierarchy, visible projection, loaded data, and commands. |
 | `alikit:tree_view` | Accessible virtualized tree rows, indentation, focus reveal, keyboard navigation, and optional row-anchored context menus | The application owns expansion/loading policy, mutation, activation, selection policy, and context-menu actions. |
@@ -87,6 +88,9 @@ and IME limitations.
 See [the Tree View guide](tree-view.md) for stable row identity, full and paged
 visible-row windows, keyboard behavior, context-menu targeting, and the
 application-owned data contract.
+
+See [the Editor Model guide](editor-model.md) for borrowed source windows,
+display-span anchors, UTF-8 byte coordinates, and window-aware caret movement.
 
 See [the icon picker guide](icon-picker.md) for a complete copyable custom
 composite with two appearances and named parts,
