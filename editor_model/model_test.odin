@@ -232,6 +232,135 @@ test_down_from_an_incomplete_line_requires_a_preferred_column :: proc(t: ^testin
 }
 
 @(test)
+test_horizontal_navigation_moves_by_extended_grapheme :: proc(t: ^testing.T) {
+	text := "Aé😀e\u0301👩‍👩‍👧\r\nz"
+	window := Source_Window{
+		window_id=49,
+		revision=1,
+		text=text,
+		starts_document=true,
+		ends_document=true,
+	}
+	boundaries := [?]int{0, 1, 3, 7, 10, 28, 30, 31}
+	for index in 0..<len(boundaries)-1 {
+		state, status := new_state(window, boundaries[index])
+		status = move(&state, window, .Right)
+		if status != .Ok || state.caret != boundaries[index+1] {
+			testing.expectf(t, false,
+				"Right should advance over one grapheme cluster (step %d: got %d/%v, want %d)",
+				index, state.caret, status, boundaries[index+1])
+		}
+		status = move(&state, window, .Left)
+		if status != .Ok || state.caret != boundaries[index] {
+			testing.expectf(t, false,
+				"Left should return over one grapheme cluster (step %d: got %d/%v, want %d)",
+				index, state.caret, status, boundaries[index])
+		}
+	}
+
+	modifier_and_flag := Source_Window{
+		window_id=50,
+		revision=1,
+		text="👍🏽🇺🇸",
+		starts_document=true,
+		ends_document=true,
+	}
+	state, status := new_state(modifier_and_flag, 0)
+	status = move(&state, modifier_and_flag, .Right)
+	if status != .Ok || state.caret != 8 {
+		testing.expect(t, false, "emoji modifiers stay attached to their base grapheme")
+	}
+	status = move(&state, modifier_and_flag, .Right)
+	if status != .Ok || state.caret != 16 {
+		testing.expect(t, false, "regional-indicator pairs navigate as one flag grapheme")
+	}
+}
+
+@(test)
+test_word_navigation_matches_scratchpad_class_runs :: proc(t: ^testing.T) {
+	for tc in ([?]struct {
+		text: string,
+		from, want_left, want_right: int,
+	}{
+		{"hello world", 0, 0, 5},
+		{"hello world", 5, 0, 11},
+		{"hello world", 8, 6, 11},
+		{"/opt/brew", 1, 0, 4},
+		{"/opt/brew", 4, 1, 5},
+		{"foo, bar", 3, 0, 4},
+		{"foo, bar", 4, 3, 8},
+		{"a_b2 c", 0, 0, 4},
+		{"   ", 1, 0, 3},
+		{"漢字かなカナab", 0, 0, 6},
+		{"漢字かなカナab", 6, 0, 12},
+		{"漢字かなカナab", 12, 6, 18},
+		{"漢字かなカナab", 18, 12, 20},
+		{"漢字かなカナab", 20, 18, 20},
+		{"cafe\u0301s x", 0, 0, 7},
+		{"cafe\u0301s x", 7, 0, 9},
+		{"漢\u0301字", 0, 0, 5},
+		{"漢\u0301字", 5, 0, 8},
+	}) {
+		window := Source_Window{
+			window_id=u64(100+tc.from+len(tc.text)),
+			revision=1,
+			text=tc.text,
+			starts_document=true,
+			ends_document=true,
+		}
+		left, left_status := new_state(window, tc.from)
+		left_status = move(&left, window, .Word_Left)
+		if left.caret != tc.want_left || (tc.want_left == tc.from && left_status != .Document_Edge) ||
+			(tc.want_left != tc.from && left_status != .Ok) {
+			testing.expectf(t, false,
+				"Word_Left(%q, %d) = %d/%v, want %d", tc.text, tc.from, left.caret, left_status, tc.want_left)
+		}
+		right, right_status := new_state(window, tc.from)
+		right_status = move(&right, window, .Word_Right)
+		if right.caret != tc.want_right || (tc.want_right == tc.from && right_status != .Document_Edge) ||
+			(tc.want_right != tc.from && right_status != .Ok) {
+			testing.expectf(t, false,
+				"Word_Right(%q, %d) = %d/%v, want %d", tc.text, tc.from, right.caret, right_status, tc.want_right)
+		}
+	}
+}
+
+@(test)
+test_grapheme_and_word_navigation_stop_at_unknown_window_edges :: proc(t: ^testing.T) {
+	leading_partial := Source_Window{
+		window_id=53,
+		revision=1,
+		base_offset=40,
+		text="a\u0301b",
+		starts_document=false,
+		ends_document=true,
+	}
+	state, status := new_state(leading_partial, leading_partial.base_offset+len("a\u0301"))
+	status = move(&state, leading_partial, .Left)
+	if status != .Window_Edge || state.caret != leading_partial.base_offset+len("a\u0301") {
+		testing.expect(t, false, "Left must not assume a grapheme starts at an incomplete source-window edge")
+	}
+	state, status = new_state(leading_partial, leading_partial.base_offset)
+	status = move(&state, leading_partial, .Right)
+	if status != .Window_Edge || state.caret != leading_partial.base_offset {
+		testing.expect(t, false, "Right must not assume a grapheme ends at an incomplete source-window start")
+	}
+
+	trailing_partial := Source_Window{
+		window_id=54,
+		revision=1,
+		text="word",
+		starts_document=true,
+		ends_document=false,
+	}
+	state, status = new_state(trailing_partial, 0)
+	status = move(&state, trailing_partial, .Word_Right)
+	if status != .Window_Edge || state.caret != 0 {
+		testing.expect(t, false, "Word_Right must leave the caret in place when its run may continue beyond the window")
+	}
+}
+
+@(test)
 test_invalid_map_and_stale_state_are_rejected :: proc(t: ^testing.T) {
 	window := Source_Window{window_id=51, revision=4, base_offset=10, text="abc", starts_document=true, ends_document=true}
 	bad_spans := [1]Display_Span{{kind=.Source, display_start=1, display_end=3, source_start=10, source_end=12}}

@@ -1,5 +1,8 @@
 package editor_model
 
+import unicode "core:unicode"
+import unicode_utf8 "core:unicode/utf8"
+
 // A borrowed source window. Coordinates are absolute UTF-8 byte offsets in
 // the logical source. `window_id` identifies that source; `revision` changes
 // whenever its bytes change. Windows from one source revision may be repaged
@@ -64,11 +67,16 @@ Status :: enum {
 Key :: enum {
 	Left,
 	Right,
+	Word_Left,
+	Word_Right,
 	Up,
 	Down,
 	Home,
 	End,
 }
+
+@(private)
+word_class :: enum { Space, Punctuation, Word, Han, Hiragana, Katakana }
 
 // State stores only source coordinates and the source stamp. It owns no text.
 // The anchor stays fixed while extending a selection; caret is the active end.
@@ -407,6 +415,134 @@ next_boundary_local :: proc(window: Source_Window, local: int) -> int {
 }
 
 @(private)
+grapheme_before_local :: proc(text: string, local: int) -> (start, end: int, found: bool) {
+	if local <= 0 || local > len(text) { return }
+	it := unicode_utf8.decode_grapheme_iterator_make(text)
+	for {
+		_, grapheme := unicode_utf8.decode_grapheme_iterate(&it) or_break
+		grapheme_end := grapheme.byte_index + len(grapheme.text)
+		if grapheme.byte_index < local && grapheme_end >= local {
+			return grapheme.byte_index, grapheme_end, true
+		}
+	}
+	return
+}
+
+@(private)
+grapheme_after_local :: proc(text: string, local: int) -> (start, end: int, found: bool) {
+	if local < 0 || local >= len(text) { return }
+	it := unicode_utf8.decode_grapheme_iterator_make(text)
+	for {
+		_, grapheme := unicode_utf8.decode_grapheme_iterate(&it) or_break
+		grapheme_end := grapheme.byte_index + len(grapheme.text)
+		if grapheme_end > local {
+			return grapheme.byte_index, grapheme_end, true
+		}
+	}
+	return
+}
+
+@(private)
+is_han_rune :: proc(r: rune) -> bool {
+	return (r >= 0x3400 && r <= 0x4dbf) || (r >= 0x4e00 && r <= 0x9fff) ||
+		(r >= 0xf900 && r <= 0xfaff) || (r >= 0x20000 && r <= 0x2fa1f) ||
+		(r >= 0x30000 && r <= 0x323af)
+}
+
+@(private)
+is_hiragana_rune :: proc(r: rune) -> bool {
+	return (r >= 0x3040 && r <= 0x309f) || (r >= 0x1b001 && r <= 0x1b11f)
+}
+
+@(private)
+is_katakana_rune :: proc(r: rune) -> bool {
+	return (r >= 0x30a0 && r <= 0x30ff) || (r >= 0x31f0 && r <= 0x31ff) ||
+		r == 0x1b000 || (r >= 0x1b120 && r <= 0x1b16f) || (r >= 0xff65 && r <= 0xff9f)
+}
+
+@(private)
+word_class_for_rune :: proc(r: rune) -> word_class {
+	switch {
+	case unicode.is_space(r): return .Space
+	case is_han_rune(r): return .Han
+	case is_hiragana_rune(r): return .Hiragana
+	case is_katakana_rune(r): return .Katakana
+	case r == '_' || unicode.is_letter(r) || unicode.is_digit(r) || unicode.is_nonspacing_mark(r) ||
+		unicode.is_spacing_mark(r) || unicode.is_enclosing_mark(r): return .Word
+	case: return .Punctuation
+	}
+}
+
+@(private)
+word_left_local :: proc(window: Source_Window, local: int) -> (target: int, status: Status) {
+	i := local
+	for i > 0 {
+		start := previous_boundary_local(window, i)
+		class := word_class_at(window.text, start)
+		i = start
+		if class != .Space {
+			for i > 0 {
+				previous := previous_boundary_local(window, i)
+				if word_class_at(window.text, previous) != class { break }
+				i = previous
+			}
+			break
+		}
+	}
+	if i == 0 {
+		if window.starts_document { return 0, .Ok }
+		return local, .Window_Edge
+	}
+	if cluster_start, cluster_end, found := grapheme_before_local(window.text, i); found && cluster_end > i {
+		i = cluster_start
+	}
+	return i, .Ok
+}
+
+@(private)
+word_right_local :: proc(window: Source_Window, local: int) -> (target: int, status: Status) {
+	started := false
+	active_class: word_class
+	target = local
+	i := local
+	for i < len(window.text) {
+		class := word_class_at(window.text, i)
+		width := next_boundary_local(window, i) - i
+		if width <= 0 { return local, .Invalid_Offset }
+		if !started {
+			if class == .Space { i += width; target = i; continue }
+			started = true
+			active_class = class
+			i += width
+			target = i
+			continue
+		}
+		if class != active_class { break }
+		i += width
+		target = i
+	}
+	if !started {
+		if window.ends_document { return len(window.text), .Ok }
+		return local, .Window_Edge
+	}
+	if cluster_start, cluster_end, found := grapheme_before_local(window.text, target); found && cluster_end > target {
+		target = cluster_end
+	}
+	if target == len(window.text) && !window.ends_document { return local, .Window_Edge }
+	return target, .Ok
+}
+
+@(private)
+word_class_at :: proc(text: string, local: int) -> word_class {
+	r, width := unicode_utf8.decode_rune(text[local:])
+	if width <= 0 { return .Punctuation }
+	// Preserve the Scratchpad convention that malformed byte sequences are
+	// individual punctuation units rather than word characters.
+	if r == unicode.RUNE_ERROR && width == 1 && text[local] >= 0x80 { return .Punctuation }
+	return word_class_for_rune(r)
+}
+
+@(private)
 previous_line_bounds :: proc(window: Source_Window, current_start: int) -> (
 	start: int,
 	end: int,
@@ -445,17 +581,18 @@ apply_caret :: proc(state: ^State, caret: int, extend: bool) {
 	state.caret = caret
 }
 
-// move performs byte-based caret navigation. Left/Right move by one valid
-// UTF-8 scalar, treating malformed bytes as individual bytes; CRLF is one
-// newline step. Up/Down preserve a byte column and clamp to the target line.
-// Incomplete window-line ends move to the visible edge and report Window_Edge.
+// move performs byte-coordinate caret navigation. Left/Right move by one
+// Unicode grapheme cluster; word movement follows the class-run behavior used
+// by Scratchpad. Up/Down preserve a byte column and clamp to the target line.
+// Navigation that would cross an unknown source-window edge reports Window_Edge.
 move :: proc(state: ^State, window: Source_Window, key: Key, extend := false) -> Status {
 	if status := validate_state(state, window); status != .Ok { return status }
 	local := state.caret-window.base_offset
 	selection := selection_range(state^)
-	if !extend && selection.active && (key == .Left || key == .Right) {
+	if !extend && selection.active &&
+		(key == .Left || key == .Right || key == .Word_Left || key == .Word_Right) {
 		caret := selection.start
-		if key == .Right { caret = selection.end }
+		if key == .Right || key == .Word_Right { caret = selection.end }
 		if _, ok := window_local_offset(window, caret); !ok { return .Window_Edge }
 		apply_caret(state, caret, false)
 		state.has_preferred_column = false
@@ -468,7 +605,10 @@ move :: proc(state: ^State, window: Source_Window, key: Key, extend := false) ->
 			if window.starts_document { return .Document_Edge }
 			return .Window_Edge
 		}
-		apply_caret(state, window.base_offset+previous_boundary_local(window, local), extend)
+		start, _, found := grapheme_before_local(window.text, local)
+		if !found { return .Invalid_Offset }
+		if start == 0 && !window.starts_document { return .Window_Edge }
+		apply_caret(state, window.base_offset+start, extend)
 		state.has_preferred_column = false
 		return .Ok
 	case .Right:
@@ -476,7 +616,33 @@ move :: proc(state: ^State, window: Source_Window, key: Key, extend := false) ->
 			if window.ends_document { return .Document_Edge }
 			return .Window_Edge
 		}
-		apply_caret(state, window.base_offset+next_boundary_local(window, local), extend)
+		start, end, found := grapheme_after_local(window.text, local)
+		if !found { return .Invalid_Offset }
+		if start == 0 && !window.starts_document { return .Window_Edge }
+		if end == len(window.text) && !window.ends_document { return .Window_Edge }
+		apply_caret(state, window.base_offset+end, extend)
+		state.has_preferred_column = false
+		return .Ok
+	case .Word_Left:
+		if local == 0 {
+			if window.starts_document { return .Document_Edge }
+			return .Window_Edge
+		}
+		target, status := word_left_local(window, local)
+		if status == .Window_Edge { return status }
+		if target == local && window.starts_document { return .Document_Edge }
+		apply_caret(state, window.base_offset+target, extend)
+		state.has_preferred_column = false
+		return .Ok
+	case .Word_Right:
+		if local == len(window.text) {
+			if window.ends_document { return .Document_Edge }
+			return .Window_Edge
+		}
+		target, status := word_right_local(window, local)
+		if status == .Window_Edge { return status }
+		if target == local && window.ends_document { return .Document_Edge }
+		apply_caret(state, window.base_offset+target, extend)
 		state.has_preferred_column = false
 		return .Ok
 	case .Home, .End:
