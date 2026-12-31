@@ -28,6 +28,26 @@ try {
     & $OdinPath test editor_model '-define:ODIN_TEST_THREADS=1' "-out:$(Join-Path $OutputRoot 'editor_model_tests.exe')"
     if ($LASTEXITCODE -ne 0) { throw 'AliKit editor model tests failed.' }
 
+    $EditorViewTestArgs = @(
+        'test', 'editor_view',
+        '-define:ODIN_TEST_THREADS=1',
+        $AlicornCollection,
+        $AliKitCollection,
+        "-out:$(Join-Path $OutputRoot 'editor_view_tests.exe')"
+    ) + $CompilerArguments
+    & $OdinPath @EditorViewTestArgs
+    if ($LASTEXITCODE -ne 0) { throw 'AliKit editor view tests failed.' }
+
+    $NotepadTestArgs = @(
+        'test', 'examples/notepad',
+        '-define:ODIN_TEST_THREADS=1',
+        $AlicornCollection,
+        $AliKitCollection,
+        "-out:$(Join-Path $OutputRoot 'notepad_tests.exe')"
+    ) + $CompilerArguments
+    & $OdinPath @NotepadTestArgs
+    if ($LASTEXITCODE -ne 0) { throw 'AliKit Notepad TestUI suite failed.' }
+
     $ThemeContractTestArgs = @(
         'test', 'theme_contract',
         '-define:ODIN_TEST_THREADS=1',
@@ -442,6 +462,15 @@ try {
     ) + $CompilerArguments
     & $OdinPath @DialogQuickStartArgs
     if ($LASTEXITCODE -ne 0) { throw 'AliKit dialog quick-start failed to compile.' }
+
+    $NotepadExampleArgs = @(
+        'build', (Join-Path $RepoRoot 'examples\notepad'),
+        $AlicornCollection,
+        $AliKitCollection,
+        "-out:$(Join-Path $OutputRoot 'notepad_example.exe')"
+    ) + $CompilerArguments
+    & $OdinPath @NotepadExampleArgs
+    if ($LASTEXITCODE -ne 0) { throw 'AliKit native Notepad example failed to compile.' }
     $PalettePartsExampleArgs = @(
         'build', (Join-Path $RepoRoot 'examples\palette_parts'),
         $AlicornCollection,

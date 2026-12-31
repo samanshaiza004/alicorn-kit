@@ -7,7 +7,8 @@ UI tree, state store, or application lifecycle.
 
 AliKit currently provides a Command Palette, Palette Parts, Tree View, Icon
 Picker, Radio Group, Segmented Control, Progress, Notices, Sidebar, static
-Table, interactive Data Grid, Dialog, Menu, and Scroll Area. Supporting
+Table, interactive Data Grid, Dialog, Menu, Scroll Area, and a pilot multiline
+Editor View. Supporting
 packages provide reusable selection behavior, palette/tree models, table
 presentation, and theme-contract validation. The
 [component catalog](docs/components.md) is the complete package inventory.
@@ -76,6 +77,8 @@ command services.
   dismissal.
 - [Scroll Area guide](docs/scroll-area.md) - bounded scrolling and scrollbar
   geometry.
+- [Editor View guide](docs/editor-view.md) - caller-owned text, editing
+  requests, clipboard, IME composition, and the Notepad reference application.
 - [Issue 3 research record](docs/research/issue-003-parts-pilot.md) - inventory,
   measured stock-vs-parts comparison, contract coverage, and GO/NO-GO.
 - [Issue 4 research record](docs/research/issue-004-v03-components.md) - pin
@@ -106,6 +109,10 @@ command services.
 - `dialog/` - modal Dialog and Alert Dialog parts.
 - `menu/` - anchored dropdown menus.
 - `scroll_area/` - bounded and intrinsic scroll areas.
+- `editor_model/` - borrowed source windows, source/display mapping, and
+  grapheme/word navigation.
+- `editor_view/` - interactive multiline text presentation over application-
+  owned document bytes.
 - `table_core/` - shared Table and Data Grid presentation.
 - `examples/` - runnable consumers for every component, including the parts-based palette.
 - `tests/` - the external-consumer fixture templates used by `tools/validate_external_consumer.ps1`.

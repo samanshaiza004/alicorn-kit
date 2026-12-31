@@ -10,6 +10,7 @@ store. This catalog describes the packages that exist today.
 | --- | --- | --- |
 | `alikit:palette_model` | Filtering and navigating a caller-owned list without UI dependencies | The application owns items, stable IDs, ranking, and activation. The model borrows item text and stores selection by ID. |
 | `alikit:editor_model` | Source/display byte-coordinate mapping and minimal caret/selection navigation over borrowed source windows | The application owns source and display text, span storage, revisions, window identity, and editing policy. The model stores only caret/selection coordinates. |
+| `alikit:editor_view` | Pilot multiline text surface with wrapping, caret/selection, keyboard and pointer editing, clipboard requests, and IME composition | The application owns document bytes, revisions, mutation, clipboard policy, undo/redo, and persistence. The view owns only per-view interaction and presentation state. |
 | `alikit:command_palette` | An accessible modal palette with a controlled query, selection, keyboard navigation, virtualized results, public result parts, and focus restoration | The application owns command discovery and dispatch. AliKit owns palette interaction and presentation. |
 | `alikit:tree_model` | UI-independent tree-row validation, keyboard navigation, stable focus/selection, and paged-window reconciliation | The application owns the hierarchy, visible projection, loaded data, and commands. |
 | `alikit:tree_view` | Accessible virtualized tree rows, indentation, focus reveal, keyboard navigation, and optional row-anchored context menus | The application owns expansion/loading policy, mutation, activation, selection policy, and context-menu actions. |
@@ -91,6 +92,8 @@ application-owned data contract.
 
 See [the Editor Model guide](editor-model.md) for borrowed source windows,
 display-span anchors, UTF-8 byte coordinates, and window-aware caret movement.
+See [the Editor View guide](editor-view.md) for the pilot multiline editor,
+its caller-owned document contract, and the independent Notepad example.
 
 See [the icon picker guide](icon-picker.md) for a complete copyable custom
 composite with two appearances and named parts,
@@ -120,8 +123,9 @@ in the documentation. Rebuild it with
 
 ## Not in AliKit yet
 
-Calendars, color pickers, split panes, terminals, and rich editors are not
-available AliKit components. Tables and data grids are non-spanned; row/column spans, built-in sorting/filtering, submenus, and cell editing are P1 or application policy. A per-node scrollbar style override is not available at the pinned Alicorn revision. A tree-style sidebar with nested sections is a later Sidebar variant. Add a
+Calendars, color pickers, split panes, terminals, and code editors are not
+available AliKit components. Editor View is a pilot plain multiline editor.
+Tables and data grids are non-spanned; row/column spans, built-in sorting/filtering, submenus, and cell editing are P1 or application policy. A per-node scrollbar style override is not available at the pinned Alicorn revision. A tree-style sidebar with nested sections is a later Sidebar variant. Add a
 component when a real application need demonstrates reusable behavior; keep
 application-specific data and policy in the application, and keep independent
 domain engines outside the UI runtime where practical.
