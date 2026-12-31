@@ -583,7 +583,8 @@ apply_caret :: proc(state: ^State, caret: int, extend: bool) {
 
 // move performs byte-coordinate caret navigation. Left/Right move by one
 // Unicode grapheme cluster; word movement follows the class-run behavior used
-// by Scratchpad. Up/Down preserve a byte column and clamp to the target line.
+// by Scratchpad. Up/Down preserve a byte column, clamp to the target line, and
+// snap a destination inside a grapheme cluster to that cluster's start.
 // Navigation that would cross an unknown source-window edge reports Window_Edge.
 move :: proc(state: ^State, window: Source_Window, key: Key, extend := false) -> Status {
 	if status := validate_state(state, window); status != .Ok { return status }
@@ -686,6 +687,10 @@ move :: proc(state: ^State, window: Source_Window, key: Key, extend := false) ->
 		}
 		target_local := target_start+min(column, target_end-target_start)
 		for !is_caret_boundary(window, target_local) && target_local > target_start { target_local -= 1 }
+		if cluster_start, cluster_end, found := grapheme_before_local(window.text, target_local);
+			found && cluster_end > target_local {
+			target_local = cluster_start
+		}
 		apply_caret(state, window.base_offset+target_local, extend)
 		state.preferred_byte_column = column
 		state.has_preferred_column = true

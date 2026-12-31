@@ -232,6 +232,61 @@ test_down_from_an_incomplete_line_requires_a_preferred_column :: proc(t: ^testin
 }
 
 @(test)
+test_vertical_navigation_snaps_combining_sequence_to_grapheme_start :: proc(t: ^testing.T) {
+	window := Source_Window{
+		window_id=48,
+		revision=1,
+		text="x\ne\u0301z",
+		starts_document=true,
+		ends_document=true,
+	}
+	state, status := new_state(window, 1)
+	status = move(&state, window, .Down)
+	testing.expect(t, status == .Ok && state.caret == 2,
+		"Down must not place the caret between a base letter and its combining accent")
+}
+
+@(test)
+test_vertical_navigation_snaps_extended_graphemes_and_keeps_preferred_column :: proc(t: ^testing.T) {
+	for tc in ([?]struct {
+		text: string,
+		column: int,
+		target_line_start: int,
+		next_line_start: int,
+	}{
+		{"abcd\nx\ne\u0301z\nabcdefghijklmnop", 2, 7, 12},
+		{"abcd\nx\n👍🏽x\nabcdefghijklmnop", 4, 7, 17},
+		{"abcd\nx\n👩‍👩‍👧x\nabcdefghijklmnop", 4, 7, 27},
+	}) {
+		window := Source_Window{
+			window_id=49,
+			revision=1,
+			text=tc.text,
+			starts_document=true,
+			ends_document=true,
+		}
+		state, status := new_state(window, tc.column)
+		status = move(&state, window, .Down)
+		short_line_end := len("abcd\nx")
+		if status != .Ok || state.caret != short_line_end {
+			testing.expectf(t, false, "Down clamps to the short line end before grapheme fixture (column %d)", tc.column)
+		}
+
+		status = move(&state, window, .Down)
+		if status != .Ok || state.caret != tc.target_line_start {
+			testing.expectf(t, false,
+				"Down snaps inside a grapheme to its start (column %d: got %d/%v, want %d)",
+				tc.column, state.caret, status, tc.target_line_start)
+		}
+
+		status = move(&state, window, .Down)
+		testing.expectf(t, status == .Ok && state.caret == tc.next_line_start+tc.column,
+			"Down restores the preferred byte column after snapping (column %d: got %d/%v, want %d)",
+			tc.column, state.caret, status, tc.next_line_start+tc.column)
+	}
+}
+
+@(test)
 test_horizontal_navigation_moves_by_extended_grapheme :: proc(t: ^testing.T) {
 	text := "Aé😀e\u0301👩‍👩‍👧\r\nz"
 	window := Source_Window{
