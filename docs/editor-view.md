@@ -70,9 +70,13 @@ service and leaves all document mutations in application callbacks.
   reconciles the view with `document_changed`.
 
 The component does not create a buffer or keep a second authoritative text
-copy. Callers that fetch source asynchronously can supply bounded source
-windows, but should settle edits and advance revisions in their own document
-service before describing new bytes.
+copy. This pilot is supported only when the complete editable document is
+available in the supplied `Source_Window`. Although `editor_model` can map
+coordinates in bounded windows, `editor_view` currently clamps selection
+operations to bytes present in that window. It does not request missing bytes
+or reject a copy, cut, or delete whose selection extends beyond the available
+window. Do not use this pilot with asynchronously paged or bounded document
+windows until that behavior is fixed.
 
 ## Validation
 

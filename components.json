@@ -1571,6 +1571,7 @@
       "limits": [
         "Pilot plain multiline editor; syntax, folding, language services, and search are not included",
         "The application remains authoritative for text mutation, undo/redo, clipboard policy, and persistence",
+        "The pilot requires the complete editable document in the supplied source window; selection operations clamp to available bytes and do not support selections crossing unloaded window edges",
         "Native IME candidate placement and screen-reader output require physical desktop validation",
         "A stale source revision is rejected until the application calls document_changed"
       ],
