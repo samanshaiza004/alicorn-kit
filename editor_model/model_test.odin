@@ -216,6 +216,22 @@ test_window_edges_and_long_line_navigation :: proc(t: ^testing.T) {
 }
 
 @(test)
+test_down_from_an_incomplete_line_requires_a_preferred_column :: proc(t: ^testing.T) {
+	window := Source_Window{
+		window_id=47,
+		revision=3,
+		base_offset=800,
+		text="abcdefghij\nnext line",
+		starts_document=false,
+		ends_document=true,
+	}
+	state, status := new_state(window, 810)
+	status = move(&state, window, .Down)
+	testing.expect(t, status == .Window_Edge && state.caret == 810,
+		"Down must not treat a clipped line start as logical column zero or move the caret with an invented column")
+}
+
+@(test)
 test_invalid_map_and_stale_state_are_rejected :: proc(t: ^testing.T) {
 	window := Source_Window{window_id=51, revision=4, base_offset=10, text="abc", starts_document=true, ends_document=true}
 	bad_spans := [1]Display_Span{{kind=.Source, display_start=1, display_end=3, source_start=10, source_end=12}}

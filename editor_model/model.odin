@@ -492,7 +492,8 @@ move :: proc(state: ^State, window: Source_Window, key: Key, extend := false) ->
 		}
 		return .Ok
 	case .Up, .Down:
-		start, end, _, _ := line_bounds(window, local)
+		start, end, start_known, _ := line_bounds(window, local)
+		if !start_known && !state.has_preferred_column { return .Window_Edge }
 		column := local-start
 		if state.has_preferred_column { column = state.preferred_byte_column }
 		target_start := 0
